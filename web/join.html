@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Join the server</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/join.css">
+<script src="/join.js" type="module"></script>
+</head>
+<body class="join">
+<main>
+  <div class="brand"><img id="logo" src="/icon.svg" alt="" width="22" height="22"><span id="panel">CraftWarden</span></div>
+  <p id="message" class="join-card" role="status">Loading…</p>
+  <noscript><p class="join-card">Turn on JavaScript to see how to join.</p></noscript>
+
+  <div id="page" hidden>
+    <header class="hero">
+      <img id="art" src="/art/earth.svg" alt="" width="88" height="88">
+      <div>
+        <p class="eyebrow">You're invited to play on</p>
+        <h1 id="name"></h1>
+        <ul id="version" class="chips"></ul>
+      </div>
+    </header>
+
+    <section class="join-card">
+      <p class="label">Server address</p>
+      <div class="address"><code id="address"></code><button type="button" id="copy" class="btn primary">Copy</button></div>
+      <p id="notes" class="notes" hidden></p>
+    </section>
+
+    <p id="updating" class="notice" role="status" hidden>The modpack is being updated. This page checks again by itself.</p>
+
+    <ol id="modded" class="join-steps" hidden>
+      <li class="join-card">
+        <h2>Download the modpack</h2>
+        <p>It has the mods you need to join, at the right versions.</p>
+        <a id="download" class="btn primary big" download>Download modpack</a>
+      </li>
+      <li class="join-card">
+        <h2>Open it in your launcher</h2>
+        <p>Any launcher that can import a Modrinth modpack (a <code>.mrpack</code> file) works, listed here or not.
+          The official Minecraft Launcher can't.</p>
+        <ul id="launchers" class="launchers"></ul>
+        <div id="manual" class="manual" hidden>
+          <p><strong>Also get these yourself</strong> and add them to the mods folder of the pack you imported. The pack can't include them:</p>
+          <ul id="manual-list"></ul>
+        </div>
+      </li>
+      <li class="join-card">
+        <h2>Join the server</h2>
+        <p>Start the game from your launcher, choose <strong>Multiplayer</strong>, then <strong>Add server</strong>, and paste the address.</p>
+      </li>
+    </ol>
+
+    <section id="plain" class="join-card" hidden>
+      <h2>How to join</h2>
+      <p>You need no mods. Start Minecraft Java Edition with the version above, choose <strong>Multiplayer</strong>, then
+        <strong>Add server</strong>, and paste the address.</p>
+    </section>
+
+    <section id="pocket" class="join-card" hidden>
+      <h2>How to join</h2>
+      <p>This is a Bedrock server, so Java Edition can't join it. In Minecraft on a phone, tablet or Windows, choose
+        <strong>Play</strong>, <strong>Servers</strong>, then <strong>Add Server</strong>.</p>
+      <p>If the address above ends in a colon and a number, that number is the port and the rest is the address.
+        Otherwise the port is 19132.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

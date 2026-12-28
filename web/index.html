@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>CraftWarden</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<section id="signin" class="signin" hidden>
+  <div class="scene"></div>
+  <form id="signin-form">
+    <div class="signin-brand"><img class="logo" src="icon.svg" alt="">
+      <h1 id="signin-title" class="panel-name">CraftWarden</h1></div>
+    <p id="signin-intro" hidden>Create the first account. It is an admin, so it can do everything.</p>
+    <label id="code-field" class="field" hidden><span>Setup code</span><input name="code" autocomplete="off" spellcheck="false">
+      <small>It is in the link shown where CraftWarden is running.</small></label>
+    <label class="field"><span>Name</span><input name="name" autocomplete="username" maxlength="32" autocapitalize="off" spellcheck="false" required></label>
+    <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" maxlength="128" required>
+      <small id="password-help" hidden>10 to 128 characters.</small></label>
+    <label id="totp-field" class="field" hidden><span>Code</span><input name="totp" autocomplete="one-time-code" maxlength="20" autocapitalize="off" spellcheck="false">
+      <small>From your authenticator app, or one of your recovery codes.</small></label>
+    <p class="error" role="alert" hidden></p>
+    <button class="btn primary wide">Sign in</button>
+    <div id="sso-buttons"></div>
+  </form>
+</section>
+
+<div id="side" class="side" hidden>
+  <a class="brand" href="#/"><img class="logo" src="icon.svg" alt=""><span class="wide panel-name">CraftWarden</span><span class="narrow">Servers</span></a>
+  <button type="button" id="side-menu" class="btn small" aria-expanded="false" aria-controls="side">Menu</button>
+  <nav aria-label="CraftWarden">
+    <a id="nav-servers" href="#/">Servers and networks</a>
+    <ul id="side-servers" class="side-servers"></ul>
+    <a id="nav-all" class="all" href="#/" hidden></a>
+  </nav>
+  <p id="offline" class="offline" role="status" hidden>Lost connection to CraftWarden. Reconnecting…</p>
+  <nav class="bottom" aria-label="Help, settings and account">
+    <a id="nav-help" href="#/help">Help</a>
+    <a id="nav-accounts" href="#/accounts">Accounts</a>
+    <a id="nav-audit" href="#/audit">Audit log</a>
+    <a id="nav-settings" href="#/settings">Settings</a>
+    <a id="nav-account" href="#/account"><span id="avatar" class="avatar" aria-hidden="true"></span><span id="who"></span></a>
+  </nav>
+</div>
+
+<main id="main" hidden>
+  <div id="lists">
+    <div class="list">
+      <section id="home" hidden>
+        <div class="head"><h1>Servers and networks</h1>
+          <div class="actions">
+            <button type="button" id="new-server" class="btn primary">Create a server</button>
+            <button type="button" id="new-network" class="btn">Create a network</button>
+          </div></div>
+        <ul class="totals" aria-label="Totals">
+          <li id="total-servers"><span>Servers</span><strong></strong><small></small></li>
+          <li id="total-players"><span>Players</span><strong></strong><small></small></li>
+          <li id="total-memory"><span>Memory</span><strong></strong><small></small><div class="meter"><div></div></div></li>
+          <li id="total-cpu"><span>Processor</span><strong></strong><small></small><div class="meter"><div></div></div></li>
+          <li id="total-storage"><span>Storage</span><strong></strong><small></small><div class="meter"><div></div></div></li>
+        </ul>
+        <section id="attention" hidden><h2>Needs attention</h2><ul id="troubles" class="troubles"></ul></section>
+        <section id="alone"><h2>Standalone servers</h2><ul id="alone-list" class="cards"></ul></section>
+        <section id="networks"><h2>Networks</h2><ul id="network-list" class="cards"></ul></section>
+      </section>
+      <section id="empty" class="empty" hidden>
+        <h1 id="empty-title">Create your first server</h1>
+        <p id="empty-text">Pick a type and Minecraft version, and CraftWarden downloads everything it needs, including Java.</p>
+        <button id="first-server" class="btn primary">Create a server</button>
+        <button id="first-network" class="btn">Create a network</button>
+      </section>
+    </div>
+    <section id="create-server" class="panel" aria-labelledby="create-server-title" hidden>
+      <form id="create-form">
+        <h2 id="create-server-title">Create a server</h2>
+        <label class="field"><span>Name</span><input name="name" maxlength="40" required placeholder="Friday survival"></label>
+        <fieldset class="choices"><legend>Start from</legend><div class="rows two three">
+          <label><input type="radio" name="from" value="type" checked><span class="picture"><img src="art/earth.svg" alt=""></span><span class="what"><strong>Server type</strong></span></label>
+          <label><input type="radio" name="from" value="pack"><span class="picture"><img src="art/pack.svg" alt=""></span><span class="what"><strong>Modpack</strong></span></label>
+          <label><input type="radio" name="from" value="import"><span class="picture"><img src="art/folder.svg" alt=""></span><span class="what"><strong>Existing server</strong></span></label>
+        </div></fieldset>
+        <fieldset id="from-type" class="source">
+          <fieldset class="choices"><legend>Type</legend><div id="kind-choices" class="rows"></div></fieldset>
+          <label class="field"><span>Minecraft version</span><select name="version" required></select></label>
+        </fieldset>
+        <fieldset id="from-pack" class="source" disabled hidden>
+          <label id="pack-source-field" class="field" hidden><span>Search on</span><select id="pack-source"><option value="modrinth">Modrinth</option><option value="curseforge">CurseForge</option></select></label>
+          <div class="field"><span>Modpack</span>
+            <div class="search"><input id="pack-query" type="search" maxlength="100" autocomplete="off" aria-label="Search modpacks" placeholder="Search modpacks">
+              <button type="button" id="pack-search" class="btn">Search</button></div>
+          </div>
+          <ul id="pack-results" class="picks" aria-label="Modpacks found"></ul>
+          <label id="pack-version-field" class="field" hidden><span></span><select id="pack-version"></select></label>
+          <p><button type="button" id="pack-upload" class="link">Or upload a .mrpack file</button>
+            <input id="pack-file" type="file" accept=".mrpack" hidden>
+            <input id="pack-blocked-file" type="file" accept=".jar" hidden></p>
+          <p id="pack-summary" role="status" hidden></p>
+          <ul id="pack-warnings" class="warnings"></ul>
+          <p id="pack-blocked-note" hidden>Their authors allow these downloads only from CurseForge. Download each one there, then add it here.</p>
+          <ul id="pack-blocked" class="blocked"></ul>
+        </fieldset>
+        <fieldset id="from-import" class="source" disabled hidden>
+          <p class="hint">Bring a server from another panel, such as Crafty, Pterodactyl, AMP or MCSManager, or one you ran yourself. Its world, mods or plugins, and settings are copied. The original is not changed. Stop it there first.</p>
+          <div class="field"><label for="import-path">Folder on the computer CraftWarden runs on</label>
+            <div class="search"><input id="import-path" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="/home/you/servers/survival">
+              <button type="button" id="import-look" class="btn">Copy</button></div>
+            <small>The folder with server.properties in it. A backup file works too.</small>
+          </div>
+          <div id="import-drop" class="drop">Or upload it: drop a folder, .zip or .tar.gz here<br>
+            <button type="button" class="link" id="import-pick-zip">Choose a file</button> or
+            <button type="button" class="link" id="import-pick-folder">choose a folder</button>
+            <input type="file" id="import-zip" accept=".zip,.gz,.tgz,.tar" hidden>
+            <input type="file" id="import-folder" webkitdirectory hidden>
+          </div>
+          <p id="import-progress" role="status"></p>
+          <div id="import-found" hidden>
+            <p id="import-about"></p>
+            <ul id="import-notes" class="warnings"></ul>
+            <label id="import-kind-field" class="field"><span>Type</span><select id="import-kind"></select></label>
+            <label class="field"><span>Minecraft version</span><select id="import-version"></select><small id="import-version-about"></small></label>
+          </div>
+        </fieldset>
+        <label id="create-memory" class="field"><span>Memory limit</span><select name="memory"></select>
+          <small>4 GB suits most small groups.</small></label>
+        <p class="error" role="alert" hidden></p>
+        <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Create server</button></div>
+      </form>
+    </section>
+    <section id="create-network" class="panel" aria-labelledby="create-network-title" hidden>
+      <form>
+        <h2 id="create-network-title">Create a network</h2>
+        <p class="hint">A network is several worlds that players move between. It begins with one world, and you add more inside it.</p>
+        <label class="field"><span>Network name</span><input name="name" maxlength="40" required></label>
+        <label class="field"><span>First world's name<small>Players arrive here.</small></span><input name="world" maxlength="40" value="Lobby" required></label>
+        <fieldset class="choices"><legend>Server type</legend><div class="rows">
+          <label><input type="radio" name="kind" value="paper" checked><span class="picture"><img src="art/paper.svg" alt=""></span><span class="what"><strong>Paper</strong><small>For plugins.</small></span></label>
+          <label><input type="radio" name="kind" value="fabric"><span class="picture"><img src="art/fabric.svg" alt=""></span><span class="what"><strong>Fabric</strong><small>For mods or a plain world.</small></span></label>
+        </div></fieldset>
+        <label class="field"><span>Minecraft version<small>Every world in the network has it.</small></span><select name="version" required></select></label>
+        <label class="field"><span>Memory limit</span><select name="memory"></select></label>
+        <label class="check"><input type="checkbox" name="eula" required> I accept the <a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noopener noreferrer">Minecraft EULA</a></label>
+        <p class="error" role="alert" hidden></p>
+        <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Create network</button></div>
+      </form>
+    </section>
+  </div>
+
+  <section id="help" class="accounts" hidden>
+    <h1>Help</h1>
+    <label class="find"><span>Find a topic</span><input id="help-find" type="search" autocomplete="off" spellcheck="false" placeholder="friends, backup, port"></label>
+    <p id="help-none" class="hint" hidden>No topic mentions that.</p>
+    <div id="help-text" class="prose"></div>
+  </section>
+
+  <section id="settings" class="accounts" hidden>
+    <h1>Settings</h1>
+    <ul>
+      <li><div class="what"><strong>Branding</strong><small>The panel's name and logo, and the picture behind the sign-in page.</small></div><a class="btn" href="#/branding">Open</a></li>
+      <li><div class="what"><strong>Port forwarding</strong><small>Let friends join over the internet.</small></div><a class="btn" href="#/ports">Open</a></li>
+      <li><div class="what"><strong>AI agents</strong><small>Tokens that let an AI agent manage servers, and extension development.</small></div><a class="btn" href="#/agents">Open</a></li>
+      <li><div class="what"><strong>Invite pages</strong><small>The launchers listed for players who download a modpack.</small></div><button type="button" id="launchers-link" class="btn">Open</button></li>
+      <li><div class="what"><strong>CurseForge</strong><small>Your API key, for CurseForge mods, modpacks and maps.</small></div><button type="button" id="curse-link" class="btn">Open</button></li>
+    </ul>
+  </section>
+
+  <section id="branding" class="accounts" hidden>
+    <nav class="crumbs" aria-label="Where this is"><a href="#/settings">Settings</a></nav>
+    <h1>Branding</h1>
+    <p>Make the panel your own. Anyone who can open its address sees the name and both pictures, even before signing in.</p>
+    <div class="branding">
+      <div>
+        <form id="branding-name">
+          <label for="branding-name-input">Name</label>
+          <div class="search"><input id="branding-name-input" name="name" maxlength="32" autocomplete="off" placeholder="CraftWarden"><button class="btn primary">Save</button></div>
+        </form>
+        <section data-picture="logo"><h2>Logo</h2>
+          <p class="hint">Shown beside the name and in the browser tab. A square picture suits both best.</p></section>
+        <section data-picture="background"><h2>Sign-in background</h2>
+          <p class="hint">A wide picture suits it best, such as 1920 by 1080. On a phone only part of it shows.</p></section>
+      </div>
+      <figure><figcaption>Sign-in page</figcaption>
+        <div class="signin-preview" aria-hidden="true"><div class="scene"></div>
+          <div class="card"><img class="logo" src="icon.svg" alt=""><span class="panel-name"></span><i></i><i></i><b></b></div></div></figure>
+    </div>
+  </section>
+
+  <section id="ports" class="accounts" hidden>
+    <nav class="crumbs" aria-label="Where this is"><a href="#/settings">Settings</a></nav>
+    <div class="head"><h1>Port forwarding</h1><button type="button" id="ports-look" class="btn small">Look again</button></div>
+    <p>To let friends outside your home join, your router has to pass these ports on to this computer. CraftWarden can ask it to. It never needs the router's password.</p>
+    <div id="ports-router" role="status">
+      <strong id="ports-title"></strong>
+      <p id="ports-advice" hidden></p>
+      <dl id="ports-facts"></dl>
+      <p id="ports-compare" hidden>Compare this with the internet (WAN) address on your router's own page. If they differ, or the router's starts with 100.64 to 100.127, you are behind CGNAT.</p>
+    </div>
+    <div id="ports-check"><button type="button" id="ports-outside" class="btn small">Check for CGNAT</button>
+      <small>Asks checkip.amazonaws.com, a service of Amazon, which address it sees.</small></div>
+    <h2>What needs a port</h2>
+    <p id="ports-none" class="hint" hidden>No servers yet.</p>
+    <ul id="ports-list"></ul>
+    <p id="ports-firewall" hidden>If friends still can't join, let Java through this computer's firewall. The address reaches your router from outside, so it may not work from inside your home.</p>
+    <details id="ports-hand"><summary>Do it by hand in the router</summary>
+      <ol>
+        <li id="ports-gateway">Open your router's page, probably <a target="_blank" rel="noopener noreferrer"></a>, and sign in. The password is often on a sticker on the router.</li>
+        <li>Look for Port forwarding, NAT or Virtual server.</li>
+        <li>Add each port below, to the same port on <strong id="ports-to"></strong>. Have the router always give this computer that address.</li>
+      </ol>
+      <table><thead><tr><th>For</th><th>Port</th></tr></thead><tbody id="ports-table"></tbody></table>
+    </details>
+    <details id="ports-other"><summary>Other ways, also with CGNAT</summary>
+      <ul>
+        <li><div class="what"><strong>Ask your provider</strong><small>Some give you a public IPv4 address if you ask, perhaps for a fee. Then opening ports works.</small></div></li>
+        <li><div class="what"><strong><a href="https://playit.gg" target="_blank" rel="noopener noreferrer">playit.gg</a></strong><small>The easiest for Minecraft. Its program runs on this computer, and friends get an address to type in. They install nothing. Java has a free plan. For Bedrock, check first which plan the current version needs.</small></div></li>
+        <li><div class="what"><strong><a href="https://tailscale.com" target="_blank" rel="noopener noreferrer">Tailscale</a></strong><small>A private network for a few friends. Everyone has to install it. Nothing is open to the rest of the internet.</small></div></li>
+        <li><div class="what"><strong><a href="https://developers.cloudflare.com/cloudflare-one/" target="_blank" rel="noopener noreferrer">Cloudflare Tunnel</a></strong><small>For this panel, its invite pages and online maps, with a domain name of your own. Not for Minecraft itself: every player would have to run Cloudflare's program too.</small></div></li>
+        <li><div class="what"><strong>A small rented server</strong><small>It passes players on to this computer, with a program such as <a href="https://github.com/fatedier/frp" target="_blank" rel="noopener noreferrer">frp</a>. The most work, and all yours.</small></div></li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="account" class="accounts" hidden>
+    <h1>Account</h1>
+    <p>Signed in as <strong id="account-name"></strong>. <span id="who-role"></span></p>
+    <div class="actions">
+      <button type="button" id="change-password" class="btn">Change password</button>
+      <button type="button" id="sign-out" class="btn">Sign out</button>
+    </div>
+    <h2>Two-step sign-in</h2>
+    <p id="two-step-needed" class="notice" hidden></p>
+    <p id="two-step-state"></p>
+    <div class="actions">
+      <button type="button" id="two-step-on" class="btn primary" hidden>Turn on</button>
+      <button type="button" id="two-step-off" class="btn" hidden>Turn off</button>
+    </div>
+    <div id="sso-account" hidden>
+      <h2>Single sign-on</h2>
+      <p>Link an account you have elsewhere to sign in with it. Your password keeps working.</p>
+      <ul id="sso-links"></ul>
+    </div>
+  </section>
+
+  <section id="accounts" class="accounts" hidden>
+    <div class="head"><h1>Accounts</h1><button type="button" id="new-user" class="btn primary">New account</button></div>
+    <div id="account-list">
+      <p>Viewers can watch servers and their consoles. Operators can also start, stop and restart them, run commands, read logs, look after players and back up. Admins can do everything. “Only custom roles” gives nothing by itself.</p>
+      <ul id="user-list"></ul>
+    </div>
+    <div class="head"><h2>Custom roles</h2><button type="button" id="new-role" class="btn small">New role</button></div>
+    <p>A custom role gives its members more on the servers you choose. It never takes anything away.</p>
+    <ul id="role-list"></ul>
+    <div id="sso-setup" hidden>
+      <h2>Single sign-on</h2>
+      <p>Off unless you set one up here. It only signs in accounts from this page, and only after they link themselves under Account. Accounts with two-step sign-in are still asked for their code.</p>
+      <ul id="sso-providers"></ul>
+    </div>
+  </section>
+
+  <section id="audit" class="accounts" hidden>
+    <div class="head"><h1>Audit log</h1><button type="button" id="audit-refresh" class="btn small">Refresh</button></div>
+    <p>Who did what, newest first. Only the most recent entries are kept, about 25 MB of them.</p>
+    <form id="audit-filter" class="toolbar">
+      <input name="q" type="search" aria-label="Find in actions and details" placeholder="Find">
+      <input name="user" aria-label="Account" placeholder="Account" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <select name="server" aria-label="Server"></select>
+    </form>
+    <ul id="audit-list"></ul>
+    <button type="button" id="audit-older" class="btn" hidden>Show older</button>
+  </section>
+
+  <section id="agents" class="accounts" hidden>
+    <nav class="crumbs" aria-label="Where this is"><a href="#/settings">Settings</a></nav>
+    <div class="head"><h1>AI agents</h1><button type="button" id="new-token" class="btn primary">New token</button></div>
+    <p>An AI agent that speaks MCP, such as Claude Code, can manage servers here with a token. The token decides what it can do. It can never delete or restore anything, force stop a server, change settings, accounts or tokens, or upload files.</p>
+    <p class="notice">Players can write text that an agent reads, in chat for example, and may try to give it orders. Give a token only what you would let those players do if the agent obeyed them. <strong>Run console commands</strong> lets an agent do anything an operator can, including making someone an operator or stopping the server. <strong>Add mods and plugins</strong> lets it install programs that run on this computer.</p>
+    <p class="notice">A token limits only what an agent does through CraftWarden. An agent that can read files or run commands on this computer as the same user, such as Claude Code running here, can reach the servers' files without it. To hold an agent to its token, run it on another computer or as another user.</p>
+    <p id="no-tokens" class="hint" hidden>No tokens yet.</p>
+    <ul id="token-list"></ul>
+
+    <h2>Extension development</h2>
+    <p>Lets an AI agent write a CraftWarden extension, try it on one test server, read what went wrong and fix it. It turns itself off after 8 hours and when CraftWarden restarts. The agent has to run on this computer, and needs <a href="https://go.dev/dl/" target="_blank" rel="noopener noreferrer">Go</a>.</p>
+    <div id="dev-pending"></div>
+    <form id="dev-setup" hidden>
+      <p class="notice"><strong>This lets the agent run programs it writes on this computer, as the user CraftWarden runs as. They can read and change that user's files.</strong></p>
+      <label class="field"><span>Agent</span><select name="token" required></select>
+        <small id="dev-no-token">Make a token with “Develop extensions” first, with New token above.</small></label>
+      <label class="field"><span>Test server</span><select name="server" required></select>
+        <small>Pick one you can afford to break. What the plugin does there is real.</small></label>
+      <label class="field"><span>Folder for its packages, on this computer</span><input name="folder" required autocomplete="off" placeholder="Full path to an existing folder"></label>
+      <label class="choice"><input type="checkbox" name="askEveryTime"><span>Ask me before every load<small>Otherwise only the first load of each extension, and one that asks for more.</small></span></label>
+      <p class="error" role="alert" hidden></p>
+      <div class="buttons"><button class="btn primary">Turn on</button></div>
+    </form>
+    <div id="dev-on" hidden>
+      <p id="dev-status"></p>
+      <ul id="dev-plugins"></ul>
+      <button type="button" id="dev-off" class="btn danger">Turn off</button>
+    </div>
+  </section>
+
+  <section id="network" hidden>
+    <div class="net-main">
+      <header class="page-head">
+        <div class="title">
+          <span id="net-picture"></span>
+          <div><h1 id="net-name"></h1>
+            <p><span id="net-state" class="state"></span><span id="net-version"></span>
+              <button type="button" id="net-address" class="link" title="Copy address"></button></p></div>
+        </div>
+        <div class="actions">
+          <button type="button" id="net-start" class="btn primary">Start</button>
+          <button type="button" id="net-stop" class="btn">Stop</button>
+          <button type="button" id="net-update" class="btn">Update</button>
+          <button type="button" id="net-add-world" class="btn">Add a server</button>
+        </div>
+      </header>
+      <div class="bar" id="net-bar">
+        <div class="slots" role="tablist" aria-label="Pages of this network" id="net-tabs">
+          <button type="button" role="tab" id="tab-net-worlds" aria-controls="panel-net-worlds"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#servers"/></svg><span>Servers</span></button>
+          <button type="button" role="tab" id="tab-net-console" aria-controls="panel-net-console"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#console"/></svg><span>Console</span></button>
+          <button type="button" role="tab" id="tab-net-manage" aria-controls="panel-net-manage"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#order"/></svg><span>Order</span></button>
+          <button type="button" role="tab" id="tab-net-moving" aria-controls="panel-net-moving"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#menu"/></svg><span>In-game menu</span></button>
+          <button type="button" role="tab" id="tab-net-extensions" aria-controls="panel-extensions"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#extensions"/></svg><span>Extensions</span></button>
+          <button type="button" role="tab" id="tab-net-settings" aria-controls="panel-net-settings"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#settings"/></svg><span>Settings</span></button>
+        </div>
+        <button type="button" class="more" aria-expanded="false">More</button>
+      </div>
+      <div id="net-notice" class="notice" role="status" hidden></div>
+      <div id="net-panels">
+        <div id="panel-net-worlds" role="tabpanel" aria-labelledby="tab-net-worlds">
+          <ul id="net-tiles" class="cards"></ul>
+          <dl class="stats">
+            <div><dt>Players</dt><dd id="net-players"></dd></div>
+            <div><dt>Memory for all of it</dt><dd id="net-memory"></dd></div>
+            <div><dt>Velocity</dt><dd id="net-proxy"></dd></div>
+          </dl>
+          <div class="picture-row" id="net-picture-row"><span>Picture<small>Players see it in Minecraft's server list. Without one, they see the starting world's.</small></span>
+            <button type="button" id="net-change-picture" class="btn">Change picture</button></div>
+          <ul id="net-warnings" class="notice" hidden></ul>
+        </div>
+        <div id="panel-net-manage" role="tabpanel" aria-labelledby="tab-net-manage">
+          <p class="hint">Players arrive in the first world, and go there if another one stops.</p>
+          <ul id="net-worlds" class="worlds"></ul>
+        </div>
+      <form id="panel-net-moving" class="settings" role="tabpanel" aria-labelledby="tab-net-moving">
+        <p>Players type <code>/server</code> to see the worlds, or <code id="net-example">/server name</code> to go to one.</p>
+        <p id="net-no-menu" class="notice" hidden>The in-game menu needs Minecraft 1.21.6 or newer. The command works on this version.</p>
+        <div id="net-menu">
+          <label class="check"><input type="checkbox" name="enabled"> Add a menu of worlds, opened with the G key or from the pause screen</label>
+          <label class="field"><span>Menu title</span><input name="title" maxlength="60" required></label>
+          <label class="field"><span>Text above the buttons</span><textarea name="text" rows="2" maxlength="500"></textarea></label>
+          <h2>Preview</h2>
+          <div class="menu-preview" aria-label="Preview of the menu"><strong></strong><p></p><ul></ul></div>
+          <p class="hint">Titles, icons and the order of the buttons are those of the worlds. Changes reach players after the worlds restart.</p>
+          <div class="save"><button class="btn primary">Save menu</button><span role="status"></span></div>
+        </div>
+      </form>
+      <div id="panel-net-console" role="tabpanel" aria-labelledby="tab-net-console">
+        <p class="hint">What Velocity says. Each world has its own console.</p>
+        <pre id="net-log" class="log"></pre>
+      </div>
+      <form id="panel-net-settings" class="settings" role="tabpanel" aria-labelledby="tab-net-settings">
+        <fieldset>
+          <legend>In Minecraft's server list</legend>
+          <div id="net-listing" class="listing" role="img"></div>
+          <div class="actions"><button type="button" id="net-edit-motd" class="btn">Edit message</button></div>
+        </fieldset>
+        <label class="field"><span>Network name</span><input name="name" maxlength="40" required></label>
+        <label class="field"><span>Port players connect to</span><input name="port" type="number" min="1024" max="65535" required></label>
+        <div class="save"><button class="btn primary">Save</button><span role="status"></span></div>
+        <h2>Upkeep</h2>
+        <p><button type="button" id="net-proxy-update" class="btn small">Update Velocity</button>
+          <button type="button" id="net-secret" class="btn small">Make a new secret</button></p>
+        <p class="hint">The worlds only let in players who come through Velocity, which proves itself with a secret. Both need the network to be stopped or restarted.</p>
+        <div class="remove">
+          <div><h2>Delete network</h2><p>Moves all of its servers to CraftWarden's trash folder.</p></div>
+          <button type="button" id="net-delete" class="btn danger">Delete network</button>
+        </div>
+      </form>
+      </div>
+    </div>
+
+  </section>
+
+  <section id="server" hidden>
+    <header class="server-head">
+      <div class="page-head">
+        <div class="title">
+          <span id="picture"></span>
+          <div><h1 id="name"></h1>
+            <p><span id="state" class="state"></span><span id="version"></span>
+              <button id="address" class="link" title="Copy address"></button></p></div>
+        </div>
+        <div class="actions">
+          <button id="start" class="btn primary">Start</button>
+          <button id="install" class="btn primary">Try setup again</button>
+          <button id="restart" class="btn">Restart</button>
+          <button id="stop" class="btn">Stop</button>
+          <button id="kill" class="btn danger">Force stop</button>
+          <button id="update" class="btn" hidden>Update</button>
+          <button id="safe-update" class="btn" hidden>Update</button>
+          <button type="button" id="optimize" class="btn" hidden>Optimize</button>
+        </div>
+      </div>
+      <p id="in-network" class="hint" hidden>Part of <a id="in-network-link"></a>. Players join through the network, and its extensions cover every world of it.</p>
+      <div id="notice" class="notice" role="status" hidden>
+        <span id="notice-text"></span>
+        <progress id="notice-progress" max="100" hidden></progress>
+      </div>
+    </header>
+
+    <div class="bar" id="server-bar">
+      <nav class="slots" aria-label="Pages of this server">
+        <a id="side-console"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#console"/></svg><span>Console</span></a>
+        <a id="side-players"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#player"/></svg><span>Players</span></a>
+        <a id="side-addons"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#addons"/></svg><span>Add-ons</span></a>
+        <a id="side-backups"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#backups"/></svg><span>Backups</span></a>
+        <a id="side-world"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#world"/></svg><span>World</span></a>
+        <a id="side-files"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#files"/></svg><span>Files</span></a>
+        <a id="side-extensions"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#extensions"/></svg><span>Extensions</span></a>
+        <a id="side-settings"><svg class="icon" aria-hidden="true"><use href="art/icons.svg#settings"/></svg><span>Settings</span></a>
+      </nav>
+      <button type="button" class="more" aria-expanded="false">More</button>
+    </div>
+
+    <div class="server-main">
+    <div id="console-tabs" class="tabs" role="tablist" aria-label="Console">
+      <button role="tab" id="tab-console" aria-controls="panel-console">Live</button>
+      <button role="tab" id="tab-logs" aria-controls="panel-logs">Earlier logs</button>
+    </div>
+    <div id="players-tabs" class="tabs" role="tablist" aria-label="Players">
+      <button role="tab" id="tab-players" aria-controls="panel-players">Who plays</button>
+      <button role="tab" id="tab-invite" aria-controls="panel-invite">Invite players</button>
+    </div>
+    <div id="addons-tabs" class="tabs" role="tablist" aria-label="Add-ons">
+      <button role="tab" id="tab-content" aria-controls="panel-content">Mods</button>
+      <button role="tab" id="tab-datapacks" aria-controls="panel-datapacks">Datapacks</button>
+    </div>
+    <div id="settings-tabs" class="tabs" role="tablist" aria-label="Settings">
+      <button role="tab" id="tab-settings" aria-controls="panel-settings">General</button>
+      <button role="tab" id="tab-restarts" aria-controls="panel-restarts">Restarts</button>
+      <button role="tab" id="tab-advanced" aria-controls="panel-advanced">Advanced</button>
+    </div>
+
+    <section id="panel-console" class="dashboard" role="tabpanel" aria-labelledby="tab-console">
+      <dl class="stats">
+        <div><dt>Players</dt><dd id="stat-players"></dd></div>
+        <div><dt>Memory</dt><dd id="stat-memory"></dd></div>
+        <div><dt>CPU</dt><dd id="stat-cpu"></dd></div>
+        <div><dt>Uptime</dt><dd id="stat-uptime"></dd></div>
+      </dl>
+      <div class="panel-console">
+        <div class="console">
+          <div id="log" tabindex="0" aria-label="Server console"></div>
+          <button id="jump" class="btn small" hidden>Jump to latest</button>
+          <div id="command-help" hidden>
+            <ul id="suggestions" role="listbox" aria-label="Suggestions"></ul>
+            <p id="command-usage"></p>
+          </div>
+          <form id="command-form">
+            <span aria-hidden="true">&gt;</span>
+            <input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Server command" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" aria-describedby="command-usage">
+            <button class="btn small">Send</button>
+          </form>
+        </div>
+        <aside class="players">
+          <div class="toolbar"><h2>Online now</h2><a id="all-players">All players</a></div>
+          <ul id="players"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <section id="panel-players" class="people" role="tabpanel" aria-labelledby="tab-players">
+      <div id="players-off" class="notice" hidden>Start the server to change who can join. Until then you can only look.</div>
+      <div id="players-unread" class="notice" hidden></div>
+      <form id="player-add" class="toolbar">
+        <input name="name" maxlength="32" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Player's name" placeholder="Player's name">
+        <button class="btn" value="allow">Allow</button>
+        <button class="btn" value="op">Make operator</button>
+        <button class="btn danger" value="ban">Ban</button>
+      </form>
+      <div class="panel">
+        <div class="toolbar"><h2>Players</h2>
+          <select id="player-filter" aria-label="Which players to show">
+            <option value="">Everyone</option><option value="online">Online</option><option value="operator">Operators</option>
+            <option value="allowed">Allowed</option><option value="banned">Banned</option></select></div>
+        <p class="hint"><span id="player-access"></span> <button type="button" id="player-only" class="link"></button></p>
+        <ul id="player-list" class="rows"></ul>
+      </div>
+    </section>
+
+    <section id="panel-logs" class="split logs" role="tabpanel" aria-labelledby="tab-logs">
+      <div class="panel">
+        <h2>Logs and crash reports</h2>
+        <ul id="log-files" class="rows"></ul>
+      </div>
+      <div class="panel">
+        <h2 id="log-name">Choose a log</h2>
+        <div class="toolbar">
+          <input id="log-find" type="search" autocomplete="off" aria-label="Find in this log" placeholder="Find in this log">
+          <label class="check"><input id="log-problems" type="checkbox"> Problems only</label>
+        </div>
+        <p id="log-status" class="hint" role="status"></p>
+        <div id="log-text" class="console lines" tabindex="0" aria-labelledby="log-name"></div>
+      </div>
+    </section>
+
+    <div id="panel-backups" class="backups" role="region" aria-labelledby="side-backups">
+      <div class="head">
+        <p>A backup holds the world, plugins or mods, and settings. It can be made while the server runs.</p>
+        <button type="button" id="back-up" class="btn primary">Back up now</button>
+      </div>
+      <p id="restore-hint" class="hint">Stop the server to restore a backup.</p>
+      <div id="backup-download" class="save-row" hidden><span role="status">A backup is being downloaded.</span>
+        <button type="button" id="cancel-restore" class="btn small">Cancel restore</button></div>
+      <div class="head">
+        <h2>Backup plans</h2>
+        <button type="button" id="add-plan" class="btn small">Add backup plan</button>
+      </div>
+      <ul id="plan-list"></ul>
+      <h2>Backups</h2>
+      <ul id="backup-list"></ul>
+      <section id="destinations">
+        <div class="head">
+          <h2>Destinations</h2>
+          <button type="button" id="add-destination" class="btn small">Add destination</button>
+        </div>
+        <p class="hint">Places besides this computer that plans on any server can send to, such as a second disk, a network drive or another computer over SSH. Backups hold passwords from server.properties, and for a world in a network its forwarding secret, so anyone who can read a destination can read them. A folder that Google Drive, OneDrive or Dropbox syncs works too.</p>
+        <ul id="destination-list"></ul>
+      </section>
+    </div>
+
+    <div id="panel-content" class="packs split" role="tabpanel" aria-labelledby="tab-content">
+      <div class="side-switch" role="group" aria-label="Which side to show">
+        <button type="button" class="btn" value="installed">Installed</button>
+        <button type="button" class="btn" value="browse">Browse</button>
+      </div>
+      <section class="panel installed">
+        <div class="toolbar">
+          <h2>Installed</h2>
+          <button type="button" id="check-updates" class="btn small">Check for updates</button>
+          <button type="button" id="upload" class="btn small">Upload a .jar</button>
+          <input id="upload-file" type="file" accept=".jar" hidden>
+          <input id="blocked-file" type="file" accept=".jar" hidden>
+        </div>
+        <p id="content-hint" class="hint" hidden>Stop the server to disable, update or remove files.</p>
+        <ul id="content-list" class="rows"></ul>
+      </section>
+      <section class="panel browse">
+        <div class="toolbar">
+          <h2 id="browse-title"></h2>
+          <select id="content-source" aria-label="Where to search" hidden><option value="modrinth">Modrinth</option><option value="curseforge">CurseForge</option></select>
+        </div>
+        <form id="content-search" class="search">
+          <input id="content-query" type="search" maxlength="100" autocomplete="off" aria-label="Search Modrinth">
+          <button class="btn">Search</button>
+        </form>
+        <ul id="search-results" class="rows"></ul>
+        <button type="button" id="search-more" class="btn small" hidden>Show more</button>
+      </section>
+    </div>
+
+    <div id="panel-datapacks" class="packs split" role="tabpanel" aria-labelledby="tab-datapacks">
+      <div class="side-switch" role="group" aria-label="Which side to show">
+        <button type="button" class="btn" value="installed">In this world</button>
+        <button type="button" class="btn" value="browse">Browse</button>
+      </div>
+      <section class="panel installed">
+        <div class="toolbar">
+          <h2>In this world</h2>
+          <button type="button" id="datapack-upload" class="btn small">Upload a .zip</button>
+          <input id="datapack-file" type="file" accept=".zip" hidden>
+        </div>
+        <p id="datapack-hint" class="hint" hidden>Stop the server to disable or remove datapacks.</p>
+        <ul id="datapack-list" class="rows"></ul>
+        <p class="hint">A datapack turned off in the game with the /datapack command stays off until it is turned on there.</p>
+      </section>
+      <section class="panel browse">
+        <div class="toolbar"><h2>Add from Modrinth</h2></div>
+        <form id="datapack-search" class="search">
+          <input id="datapack-query" type="search" maxlength="100" autocomplete="off" placeholder="Search Modrinth for datapacks" aria-label="Search Modrinth for datapacks">
+          <button class="btn">Search</button>
+        </form>
+        <ul id="datapack-results" class="rows"></ul>
+        <button type="button" id="datapack-more" class="btn small" hidden>Show more</button>
+      </section>
+    </div>
+
+    <div id="panel-world" class="split" role="region" aria-labelledby="side-world">
+      <section class="panel" aria-labelledby="world-title">
+        <div class="world-now">
+          <span class="picture"><img src="art/earth.svg" alt=""></span>
+          <div><h2 id="world-title"></h2><p id="world-detail" class="hint"></p></div>
+        </div>
+      </section>
+      <section id="map-panel" class="panel" hidden>
+        <h2>Import a map</h2>
+        <p id="map-blocked" class="hint" hidden></p>
+        <div id="map-steps">
+          <ol class="steps">
+            <li><p>Choose a map from CurseForge.</p>
+              <div id="map-key"><p class="hint">Searching here needs a free CurseForge API key.</p>
+                <button type="button" id="map-add-key" class="btn">Add a key</button></div>
+              <form id="map-find" class="search" hidden>
+                <input id="map-query" type="search" maxlength="100" autocomplete="off" placeholder="Search CurseForge for maps" aria-label="Search CurseForge for maps">
+                <select id="map-version" aria-label="Minecraft version"><option value="server"></option><option value="">Any version</option></select>
+                <button class="btn">Search</button>
+              </form>
+              <ul id="map-results" class="rows" hidden></ul>
+              <button type="button" id="map-more" class="btn small" hidden>Show more</button>
+              <p class="hint">Maps for older versions work too. They are converted when the server first starts.</p></li>
+            <li><p>Or add a world of your own, or a .zip from another site such as <a id="map-search" target="_blank" rel="noopener noreferrer">minecraftmaps.com</a>.</p>
+              <div id="map-drop" class="drop">Drop a map's .zip or folder here<br>
+                <button type="button" class="link" id="map-pick-zip">Choose a .zip</button> or
+                <button type="button" class="link" id="map-pick-folder">choose a folder</button>
+                <input type="file" id="map-zip" accept=".zip" hidden>
+                <input type="file" id="map-folder" webkitdirectory hidden>
+              </div></li>
+          </ol>
+          <p id="map-progress" role="status"></p>
+          <div id="map-found" hidden>
+            <label class="field"><span>World</span><select id="map-which"></select></label>
+            <p id="map-about" class="hint"></p>
+            <fieldset id="map-packs"><legend>Data packs in it</legend>
+              <p class="hint">Data packs run commands on the server, and many maps need theirs. Untick any you don't want.</p><div></div></fieldset>
+            <label class="check" id="map-choice"><input type="checkbox" id="map-commands" checked> Let the map's command blocks run, which most adventure maps need</label>
+            <p id="map-always" class="notice" hidden>If this map has command blocks, they will run commands on the server. From Minecraft 1.21.9 no setting stops that beforehand, so import only a map you trust.</p>
+            <p id="map-stop" class="notice">The server has to be set up and stopped to import a map.</p>
+            <button type="button" id="map-import" class="btn primary">Import this map</button>
+          </div>
+          <p id="map-error" class="error" role="alert" hidden></p>
+        </div>
+      </section>
+      <section id="more-worlds" class="panel" hidden>
+        <h2>More worlds</h2>
+        <p>Put several worlds behind one address, and players move between them with a command or a menu. This server becomes a network, with this world as the first.</p>
+        <button type="button" id="add-world" class="btn">Add a world</button>
+      </section>
+    </div>
+
+    <div id="panel-files" class="split files" role="region" aria-labelledby="side-files">
+      <section id="file-panel" class="panel" aria-label="Folder">
+        <nav id="file-crumbs" class="file-crumbs" aria-label="Folders"></nav>
+        <div class="toolbar">
+          <button type="button" id="file-upload" class="btn small">Upload</button>
+          <button type="button" id="file-new" class="btn small">New file</button>
+          <button type="button" id="file-new-folder" class="btn small">New folder</button>
+          <input type="file" id="file-input" multiple hidden>
+        </div>
+        <p id="file-progress" role="status"></p>
+        <ul id="file-list" class="rows"></ul>
+      </section>
+      <section class="panel" aria-labelledby="file-name">
+        <h2 id="file-name"></h2>
+        <p id="file-about" class="hint"></p>
+        <div class="toolbar">
+          <a id="file-download" class="btn small" download>Download</a>
+          <button type="button" id="file-move" class="btn small">Rename or move</button>
+          <button type="button" id="file-delete" class="btn small danger">Delete</button>
+        </div>
+        <p id="file-hint" class="hint" hidden>Stop the server to rename, move or delete.</p>
+        <p id="file-problem" class="notice" hidden></p>
+        <form id="file-edit" hidden>
+          <textarea id="file-text" aria-labelledby="file-name" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          <div class="buttons"><span id="file-status" role="status"></span><button id="file-save" class="btn primary">Save</button></div>
+        </form>
+      </section>
+    </div>
+
+    <form id="panel-invite" class="settings invite" role="tabpanel" aria-labelledby="tab-invite">
+      <p>Give players one page that shows how to join, with a matching modpack if the server has mods. Anyone with the link can open it, without signing in.</p>
+      <label class="check"><input type="checkbox" name="enabled"> Turn the link on</label>
+      <label class="field"><span>Server address<small>What players type in Minecraft, such as mc.example.com or 203.0.113.5:25566.</small></span>
+        <input name="address" maxlength="260" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="field"><span>Notes for players<small>Shown on the page.</small></span>
+        <textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+      <div class="save"><button class="btn primary">Save</button><span id="invite-status" role="status"></span></div>
+      <div id="invite-link" hidden>
+        <h2>Link</h2>
+        <p class="url"><a id="invite-url" target="_blank" rel="noopener noreferrer"></a></p>
+        <div class="buttons"><button type="button" id="invite-copy" class="btn small">Copy link</button>
+          <button type="button" id="invite-reset" class="btn small danger">Replace link</button></div>
+        <p class="hint">Players have to be able to reach this panel at that address. An admin can open ports under <a href="#/ports">Port forwarding</a>.</p>
+        <p id="invite-local" class="notice" hidden>You opened the panel as this computer, so this link only works here. Open the panel under the address players can reach, then copy the link.</p>
+      </div>
+      <ul id="invite-problems" class="notice" hidden></ul>
+      <ul id="invite-warnings" class="hint" hidden></ul>
+      <p class="hint">Players with a modpack are shown a list of launchers, the same for every server. <button type="button" id="invite-launchers" class="link">Edit the launchers</button></p>
+    </form>
+
+    <div id="panel-extensions" class="extensions" role="region" aria-label="Extensions">
+      <nav class="extension-nav" aria-label="Extensions">
+        <ul id="extension-list"></ul>
+        <div id="extension-ready" hidden>
+          <h3>Comes with CraftWarden</h3>
+          <ul id="extension-official"></ul>
+        </div>
+        <button type="button" id="add-plugin" class="btn small">Add extension</button>
+      </nav>
+      <div class="extension-main">
+        <div id="extension-none" hidden>
+          <p>Extensions add features to CraftWarden. They are not the mods or plugins inside Minecraft, and each is added to one server or network at a time.</p>
+        </div>
+        <div id="extension-head" class="extension-head" hidden></div>
+        <p id="extension-blank" class="hint" hidden></p>
+        <div id="extension-pages"></div>
+      </div>
+    </div>
+
+    <form id="panel-settings" class="settings" role="tabpanel" aria-labelledby="tab-settings">
+      <fieldset>
+        <legend id="listing-title"></legend>
+        <div id="listing" class="listing" role="img"></div>
+        <div class="actions"><button type="button" id="edit-motd" class="btn">Edit message</button>
+          <button type="button" id="change-picture" class="btn">Change picture</button></div>
+      </fieldset>
+      <div id="settings-fields"></div>
+      <fieldset id="bedrock" hidden>
+        <legend>Bedrock players</legend>
+        <label class="field"><span>Let Bedrock players join<small id="bedrock-help"></small></span>
+          <input type="checkbox" id="bedrock-switch" role="switch"></label>
+        <div id="bedrock-where" hidden>
+          <dl class="stats">
+            <div><dt>Address</dt><dd id="bedrock-address"></dd></div>
+            <div><dt>Port</dt><dd id="bedrock-port"></dd></div>
+          </dl>
+          <p class="hint" id="bedrock-router"></p>
+        </div>
+      </fieldset>
+      <div class="save">
+        <button class="btn primary">Save changes</button>
+        <span id="save-status" role="status"></span>
+      </div>
+    </form>
+
+    <div id="panel-restarts" class="backups" role="tabpanel" aria-labelledby="tab-restarts">
+      <label class="switch-row"><span>Start again after a crash<small>It waits a moment first, and gives up when the server keeps crashing. A server that you stop stays off.</small></span>
+        <input type="checkbox" id="crash-restart" role="switch"></label>
+      <div class="head">
+        <h2>Schedule</h2>
+        <button type="button" id="add-schedule" class="btn small">Add to schedule</button>
+      </div>
+      <p class="hint">Restarts the server or sends it a command at set times. A server that is off is left off. <span id="schedule-clock"></span></p>
+      <ul id="schedule-list"></ul>
+    </div>
+
+    <form id="panel-advanced" class="settings" role="tabpanel" aria-labelledby="tab-advanced">
+      <label class="find"><span>Find a setting</span><input id="advanced-find" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="spawn, view, rcon"></label>
+      <fieldset id="jvm" hidden>
+        <legend>Java</legend>
+        <label class="stacked"><span>JVM arguments<small>Extra options Java is started with, separated by spaces or new lines, such as -XX:+UseG1GC. The memory limit is on the General tab. They take effect when the server starts, and a wrong one stops it from starting; the console says why.</small></span>
+          <textarea name="panel:jvm" rows="4" maxlength="4000" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+      </fieldset>
+      <div id="advanced-fields"></div>
+      <p id="advanced-none" class="hint" hidden>No setting has that in its name.</p>
+      <div class="save">
+        <button class="btn primary">Save changes</button>
+        <span id="advanced-status" role="status"></span>
+      </div>
+      <div class="remove">
+        <div><h2>Delete server</h2><p>Moves its world and files to CraftWarden's trash folder.</p></div>
+        <button type="button" id="delete" class="btn danger">Delete server</button>
+      </div>
+    </form>
+    </div>
+  </section>
+</main>
+
+<dialog id="eula-dialog">
+  <form>
+    <h2>Accept the Minecraft EULA</h2>
+    <p>Mojang requires you to agree to the <a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noopener">Minecraft End User License Agreement</a> before running a server.</p>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">I agree, start server</button></div>
+  </form>
+</dialog>
+
+<dialog id="plan-dialog">
+  <form>
+    <h2></h2>
+    <label class="field"><span>Name</span><input name="name" maxlength="40" required autocomplete="off"></label>
+    <label class="field"><span>Save to</span><select name="destination"></select></label>
+    <label class="field"><span>Back up</span><select name="every"></select></label>
+    <label class="field" data-hours hidden><span>Every how many hours</span><input name="hours" type="number" min="1" max="720"></label>
+    <label class="field"><span>Backups to keep<small>Older ones from this plan are deleted. Backups made by hand or before an update never are. A destination needs room for one more than this.</small></span>
+      <input name="keep" type="number" min="1" max="1000" required></label>
+    <label class="check"><input type="checkbox" name="enabled"> Run this plan automatically</label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save plan</button></div>
+  </form>
+</dialog>
+
+<dialog id="schedule-dialog">
+  <form>
+    <h2></h2>
+    <label class="field"><span>What to do</span><select name="action"><option value="restart">Restart the server</option><option value="command">Send a command</option></select></label>
+    <label class="field" data-command><span>Command</span><input name="command" maxlength="1000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="say Remember to vote"></label>
+    <label class="field"><span>How often</span><select name="every"></select></label>
+    <label class="field" data-time><span>Time</span><input name="time" type="time"></label>
+    <fieldset class="days"><legend>Days</legend><div id="schedule-days"></div></fieldset>
+    <label class="check" data-warn><input type="checkbox" name="warn"> Warn players in chat 5 minutes, 1 minute and 10 seconds before</label>
+    <label class="check"><input type="checkbox" name="enabled"> On</label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save schedule</button></div>
+  </form>
+</dialog>
+
+<dialog id="plan-delete-dialog">
+  <form>
+    <h2></h2>
+    <p>Its backups stay where they are, and nothing deletes them automatically afterwards.</p>
+    <label class="check" data-with><input type="checkbox" name="backups"> <span></span></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn danger">Delete plan</button></div>
+  </form>
+</dialog>
+
+<dialog id="destination-dialog">
+  <form>
+    <h2></h2>
+    <label class="field"><span>Where</span><select name="type">
+      <option value="folder">A folder on this computer or network</option>
+      <option value="ssh">Another computer, over SSH</option>
+    </select></label>
+    <label class="field"><span>Name</span><input name="name" maxlength="40" required autocomplete="off" placeholder="Second disk"></label>
+    <div data-ssh>
+      <label class="field"><span>Address<small>The other computer's name or IP address.</small></span>
+        <input name="host" maxlength="253" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.20"></label>
+      <label class="field"><span>Port</span><input name="port" type="number" min="1" max="65535"></label>
+      <label class="field"><span>User name<small>The account there to sign in as.</small></span>
+        <input name="user" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="field"><span>CraftWarden's public key<small>Add this line to that user's authorized_keys file, on a Linux computer or NAS ~/.ssh/authorized_keys. No password is needed or stored.</small></span>
+        <textarea name="key" rows="3" readonly spellcheck="false"></textarea></label>
+      <button type="button" class="btn small" data-copy>Copy key</button>
+    </div>
+    <label class="field"><span>Folder<small data-folder-help></small></span>
+      <input name="path" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <p class="hint">Backups hold passwords from server.properties, and for a world in a network its forwarding secret. Whoever can read this folder can read them.</p>
+    <p class="fingerprint" data-fingerprint role="status" hidden></p>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save destination</button></div>
+  </form>
+</dialog>
+
+<dialog id="others-dialog">
+  <form>
+    <h2>Unlisted backups</h2>
+    <p>Restoring one replaces the files of the server you are looking at, which must be stopped. These are another computer's, or ones this panel lost track of, such as a deleted server's. It has no record of them, so it can't tell whether they were changed: anyone who can change this folder could run programs on this computer.</p>
+    <label class="check"><input type="checkbox" name="confirm"> I trust what is in this folder</label>
+    <ul id="others-list"></ul>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="picture-dialog">
+  <form>
+    <h2></h2>
+    <div class="choose-picture"><span class="now"></span><canvas width="64" height="64" hidden></canvas>
+      <button type="button" id="picture-pick" class="btn">Choose a file</button>
+      <input id="picture-file" type="file" accept="image/*" hidden></div>
+    <p class="hint"></p>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" id="picture-remove" class="btn danger" hidden>Remove picture</button><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save picture</button></div>
+  </form>
+</dialog>
+
+<dialog id="motd-dialog">
+  <form>
+    <h2></h2>
+    <div class="motd-top"><div id="motd-preview" class="listing" aria-hidden="true"></div></div>
+    <div class="motd-page">
+      <div id="motd-bar" class="motd-bar" role="toolbar" aria-label="Formatting">
+        <button type="button" id="motd-undo" class="tool" aria-label="Undo" title="Undo"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M7 4 3 8l4 4M3.5 8H12a4.5 4.5 0 0 1 0 9H8"/></svg></button>
+        <button type="button" id="motd-redo" class="tool" aria-label="Redo" title="Redo"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m13 4 4 4-4 4M16.5 8H8a4.5 4.5 0 0 0 0 9h4"/></svg></button>
+        <span class="gap"></span>
+        <button type="button" class="tool" popovertarget="motd-ideas-menu" aria-label="Ready-made messages" title="Ready-made messages">Ideas<i class="more-below"></i></button>
+        <span class="gap"></span>
+        <span id="motd-styles" role="group" aria-label="Style"></span>
+        <button type="button" class="tool" popovertarget="motd-colors" aria-label="Color" title="Color"><b id="motd-color-now" class="letter">A</b><i class="more-below"></i></button>
+        <button type="button" class="tool" popovertarget="motd-blends" aria-label="Blend of colors" title="Blend of colors"><i class="sample"></i><i class="more-below"></i></button>
+        <span class="gap"></span>
+        <button type="button" id="motd-center" class="tool" aria-label="Center" title="Center"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M6 10h8M4 15h12"/></svg></button>
+        <button type="button" id="motd-clear" class="tool" aria-label="Clear formatting" title="Clear formatting"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 4h11M10.5 4 8 16M12 12l5 5M17 12l-5 5"/></svg></button>
+        <span class="gap"></span>
+        <button type="button" class="tool" popovertarget="motd-symbols" aria-label="Symbols" title="Symbols">★<i class="more-below"></i></button>
+        <button type="button" class="tool" popovertarget="motd-codes" aria-label="Color codes" title="Color codes">§<i class="more-below"></i></button>
+      </div>
+      <div class="motd-sheet"><div id="motd-drawn" aria-hidden="true"></div>
+        <textarea id="motd-text" maxlength="400" autocomplete="off" spellcheck="false" aria-label="Message" aria-describedby="motd-what"></textarea></div>
+    </div>
+    <p id="motd-long" class="notice" role="status" hidden></p>
+    <p id="motd-what" class="hint"></p>
+    <p id="motd-hint" class="hint"></p>
+    <div id="motd-colors" class="motd-menu swatches" popover role="group" aria-label="Color"></div>
+    <div id="motd-blends" class="motd-menu" popover role="group" aria-label="Blend of colors"></div>
+    <div id="motd-ideas-menu" class="motd-menu" popover><div id="motd-ideas"></div></div>
+    <div id="motd-symbols" class="motd-menu" popover role="group" aria-label="Symbols"></div>
+    <div id="motd-codes" class="motd-menu" popover>
+      <label class="field"><span>The message in codes<small>Copy it, or paste one from a MOTD website. <code>&amp;</code> works in place of <code>§</code>, and <code>\n</code> starts the second line.</small></span>
+        <textarea id="motd-code" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label></div>
+    <div class="motd-foot"><p class="error" role="alert" hidden></p>
+      <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save message</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="file-dialog">
+  <form>
+    <h2></h2>
+    <label class="field"><span></span><input name="name" maxlength="1000" required autocomplete="off" autocapitalize="off" spellcheck="false"><small></small></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary"></button></div>
+  </form>
+</dialog>
+
+<dialog id="optimize-dialog" aria-labelledby="optimize-title">
+  <form>
+    <h2 id="optimize-title"></h2>
+    <label class="field across"><span>Players at once<small>How many you expect.</small></span><input id="optimize-players" type="number" inputmode="numeric" min="1" max="1000" required></label>
+    <p id="optimize-status" class="lead" role="status" tabindex="-1"></p>
+    <ul id="optimize-list"></ul>
+    <p class="error" id="optimize-error" role="alert" hidden></p>
+    <dl id="optimize-found" hidden>
+      <dt>Memory</dt><dd id="optimize-memory"></dd>
+      <dt>Speed</dt><dd id="optimize-speed"></dd>
+    </dl>
+    <div class="buttons"><button type="button" class="btn" data-close>Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="launchers-dialog">
+  <form>
+    <h2>Launchers on invite pages</h2>
+    <p>Players of servers with mods see these, on every server's invite page. They are also told that any launcher that imports a <code>.mrpack</code> works.</p>
+    <ul id="launcher-rows"></ul>
+    <p><button type="button" id="launcher-add" class="btn small">Add a launcher</button>
+      <button type="button" id="launcher-usual" class="btn small">Go back to the usual list</button></p>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save list</button></div>
+  </form>
+</dialog>
+
+<div id="card-menu" class="card-menu" role="menu" hidden></div>
+
+<dialog id="confirm-dialog">
+  <form>
+    <h2></h2><p class="body"></p>
+    <label id="confirm-type" class="field" hidden><span>Type <b></b> to go on</span><input id="confirm-name" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn danger"></button></div>
+  </form>
+</dialog>
+
+<dialog id="password-dialog">
+  <form>
+    <h2>Change password</h2>
+    <label class="field"><span>Current password</span><input name="current" type="password" autocomplete="current-password" maxlength="128" required></label>
+    <label class="field"><span>New password</span><input name="new" type="password" autocomplete="new-password" minlength="10" maxlength="128" required>
+      <small>10 to 128 characters. Other devices are signed out.</small></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Change password</button></div>
+  </form>
+</dialog>
+
+<dialog id="two-step-start">
+  <form>
+    <h2>Turn on two-step sign-in</h2>
+    <p>You need an authenticator app on your phone, such as the one from Microsoft or Google.</p>
+    <label class="field"><span>Your password</span><input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Continue</button></div>
+  </form>
+</dialog>
+
+<dialog id="two-step-scan">
+  <form>
+    <h2>Add CraftWarden to your app</h2>
+    <p>Scan this with your authenticator app, or <a id="two-step-link">open it on this device</a>.</p>
+    <p><canvas id="two-step-qr" role="img" aria-label="QR code for your authenticator app"></canvas></p>
+    <p>Or type this key into the app: <code id="two-step-secret"></code></p>
+    <label class="field"><span>The code the app shows</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Turn on</button></div>
+  </form>
+</dialog>
+
+<dialog id="recovery-dialog">
+  <form>
+    <h2>Keep these recovery codes</h2>
+    <p>Each one signs you in once, without your phone. They are not shown again, so save them somewhere safe.</p>
+    <pre id="recovery-codes"></pre>
+    <div class="buttons"><button class="btn primary">I have saved them</button></div>
+  </form>
+</dialog>
+
+<dialog id="two-step-stop">
+  <form>
+    <h2>Turn off two-step sign-in</h2>
+    <label class="field"><span>Your password</span><input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+    <label class="field"><span>Code<small>From your app, or a recovery code.</small></span><input name="code" autocomplete="one-time-code" maxlength="20" required></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Turn off</button></div>
+  </form>
+</dialog>
+
+<dialog id="sso-link-dialog">
+  <form>
+    <h2>Link</h2>
+    <label class="field"><span>Your CraftWarden password</span><input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Continue</button></div>
+  </form>
+</dialog>
+
+<dialog id="sso-dialog">
+  <form>
+    <h2>Single sign-on</h2>
+    <p id="sso-trouble" class="notice" hidden></p>
+    <ol id="sso-steps"></ol>
+    <p>Redirect address: <code id="sso-redirect"></code><br><small>It follows the address you have the panel open at now, so open it the way your people will.</small></p>
+    <label class="field"><span>Name on the button</span><input name="name" maxlength="40" autocomplete="off"></label>
+    <label class="field"><span>Issuer address</span><input name="issuer" type="url" maxlength="300" autocomplete="off" spellcheck="false"></label>
+    <label class="field"><span>Directory (tenant) ID</span><input name="directory" maxlength="36" autocomplete="off" spellcheck="false"></label>
+    <label class="field"><span>Client ID</span><input name="clientId" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+    <label class="field"><span>Client secret</span><input name="clientSecret" type="password" maxlength="1000" autocomplete="off"></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="user-dialog">
+  <form>
+    <h2>New account</h2>
+    <label class="field"><span>Name</span><input name="name" maxlength="32" pattern="[A-Za-z0-9_.\-]+" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <small>Letters, numbers, dots, dashes and underscores.</small></label>
+    <label class="field"><span>Password</span><input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+    <label class="field"><span>Role</span><select name="role"><option value="none">Only custom roles</option><option value="viewer" selected>Viewer</option><option value="operator">Operator</option><option value="admin">Admin</option></select></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Create account</button></div>
+  </form>
+</dialog>
+
+<dialog id="reset-dialog">
+  <form>
+    <h2></h2>
+    <label class="field"><span>New password</span><input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required>
+      <small>10 to 128 characters. They are signed out everywhere.</small></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Set password</button></div>
+  </form>
+</dialog>
+
+<dialog id="role-dialog">
+  <form>
+    <h2></h2>
+    <label class="field"><span>Name</span><input name="name" maxlength="40" autocomplete="off" required></label>
+    <label class="field"><span>Manager<small>Can choose who is in this role, but not what it allows.</small></span><select name="manager"></select></label>
+    <p class="notice">Files and Mods and plugins let a person run programs on this computer. Give them only to people you trust as much as an admin. Backups lets a person download all of a server's files, passwords included. A manager can put anyone in the role, themself included.</p>
+    <label class="check"><input type="checkbox" name="twoStep"><span>Members must use two-step sign-in. Until they turn it on, this role gives them nothing.</span></label>
+    <div id="role-servers"></div>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save role</button></div>
+  </form>
+</dialog>
+
+<dialog id="members-dialog">
+  <form>
+    <h2></h2>
+    <div id="member-choices"></div>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save members</button></div>
+  </form>
+</dialog>
+
+<dialog id="token-dialog">
+  <form>
+    <h2>New token</h2>
+    <label class="field"><span>Name</span><input name="name" maxlength="64" autocomplete="off" required placeholder="Claude on my laptop">
+      <small>What the agent does is recorded under this name.</small></label>
+    <fieldset class="choices"><legend>It can</legend><div id="token-powers"></div></fieldset>
+    <fieldset class="choices"><legend>On these servers</legend>
+      <fieldset id="token-servers" class="source"></fieldset>
+      <label class="choice"><input type="checkbox" name="allServers"><span>All servers<small>Including ones created later.</small></span></label>
+    </fieldset>
+    <label class="field"><span>Expires</span><select name="expiresDays"><option value="7">In 7 days</option><option value="30">In 30 days</option><option value="90" selected>In 90 days</option><option value="365">In a year</option><option value="0">Never</option></select></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Create token</button></div>
+  </form>
+</dialog>
+
+<dialog id="token-shown">
+  <form method="dialog">
+    <h2>Copy the token now</h2>
+    <p>It is shown only this once. Anyone who has it can do what it allows.</p>
+    <div class="copy"><span>Token</span><button type="button" class="btn small" data-copy="token-value">Copy</button><pre id="token-value"></pre></div>
+    <div class="copy"><span>Claude Code, in a terminal</span><button type="button" class="btn small" data-copy="token-claude">Copy</button><pre id="token-claude"></pre></div>
+    <div class="copy"><span>Claude Desktop, in claude_desktop_config.json</span><button type="button" class="btn small" data-copy="token-desktop">Copy</button><pre id="token-desktop"></pre></div>
+    <p class="hint">Claude Desktop needs <a href="https://nodejs.org" target="_blank" rel="noopener noreferrer">Node.js</a> installed for this, and a restart afterwards. The claude.ai website and phone app can't connect with a token.</p>
+    <div class="copy"><span>Cursor and most other clients. In VS Code, name mcpServers "servers".</span><button type="button" class="btn small" data-copy="token-json">Copy</button><pre id="token-json"></pre></div>
+    <div class="copy"><span>Address</span><button type="button" class="btn small" data-copy="token-url">Copy</button><pre id="token-url"></pre></div>
+    <p class="hint">The agent has to be able to reach that address. Over plain HTTP from another computer, the token travels unencrypted.</p>
+    <div class="buttons"><button class="btn primary">Done</button></div>
+  </form>
+</dialog>
+
+<dialog id="content-plan-dialog">
+  <form>
+    <h2></h2>
+    <ul id="plan-items" class="plan"></ul>
+    <ul id="plan-warnings" class="plan"></ul>
+    <p id="plan-blocked-note" hidden>Their authors allow these downloads only from CurseForge. Download each one there, then upload it here.</p>
+    <ul id="plan-blocked" class="blocked"></ul>
+    <p id="plan-trust"></p>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Add</button></div>
+  </form>
+</dialog>
+
+<dialog id="update-dialog">
+  <form>
+    <h2>Update this server</h2>
+    <label class="field"><span id="update-choice">Update to</span><select id="update-version"></select></label>
+    <p id="update-status" role="status"></p>
+    <p id="update-holding" class="hint"></p>
+    <ul id="update-items" class="plan"></ul>
+    <p id="update-blocked-note" hidden>The authors of these files allow downloads only from CurseForge. Download each one there, then add it here.
+      <input id="update-blocked-file" type="file" accept=".jar" hidden></p>
+    <ul id="update-blocked" class="blocked"></ul>
+    <ul id="update-warnings" class="warnings"></ul>
+    <p id="update-loss" class="notice" hidden>What you turn off may have added blocks, items, creatures or places to the world. Those can be lost for good, and only the backup brings them back.</p>
+    <p>The server is stopped, backed up and updated, then started to see that it works. If it doesn't start, everything goes back to how it is now. That takes a few minutes, and anyone online is disconnected.</p>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Update server</button></div>
+  </form>
+</dialog>
+
+<dialog id="curse-dialog">
+  <form>
+    <h2>CurseForge</h2>
+    <p>To use CurseForge's mods, modpacks and maps, enter your own API key from the <a href="https://console.curseforge.com/" target="_blank" rel="noopener">CurseForge console</a>. The API tokens in your settings on curseforge.com are for uploading and don't work here. It is kept on the computer CraftWarden runs on, and programs run there, including Minecraft mods, can read it.</p>
+    <p id="curse-state" hidden></p>
+    <label class="field"><span>API key</span><input name="key" type="password" autocomplete="off" maxlength="200" spellcheck="false" required></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" id="curse-remove" class="btn danger" hidden>Remove key</button><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save key</button></div>
+  </form>
+</dialog>
+
+<dialog id="world-dialog">
+  <form>
+    <h2>Add a server</h2>
+    <p id="world-cant" class="notice" hidden></p>
+    <div id="world-body">
+      <fieldset class="from">
+        <label class="choice"><input type="radio" name="from" value="new" checked><span><strong>A new world</strong><small>Created inside this network.</small></span></label>
+        <label class="choice"><input type="radio" name="from" value="upload"><span><strong>A world from your computer</strong><small>A .zip or a folder. Nothing on your computer is changed.</small></span></label>
+        <label class="choice"><input type="radio" name="from" value="server"><span><strong>A server you already have here</strong><small>It has to be stopped.</small></span></label>
+      </fieldset>
+      <div id="world-upload">
+        <div id="world-drop" class="drop">Drop a world's folder or .zip here<br>
+          <button type="button" class="link" id="world-pick-zip">Choose a .zip</button> or
+          <button type="button" class="link" id="world-pick-folder">choose a folder</button>
+          <input type="file" id="world-zip" accept=".zip" hidden>
+          <input type="file" id="world-folder" webkitdirectory hidden>
+        </div>
+        <p id="world-progress" role="status"></p>
+        <div id="world-found" hidden>
+          <label class="field"><span>World</span><select id="world-which"></select></label>
+          <p id="world-about" class="hint"></p>
+          <fieldset id="world-packs"><legend>Data packs in it</legend>
+            <p class="hint">Data packs run commands on the server. Untick any you don't want.</p><div></div></fieldset>
+        </div>
+      </div>
+      <div id="world-details">
+        <label class="field"><span>Name</span><input id="world-name" maxlength="40"></label>
+        <label class="field"><span>Server type</span><select id="world-kind"><option value="paper">Paper, for plugins</option><option value="fabric">Fabric, for mods or a plain world</option></select></label>
+        <label class="field"><span>Memory limit</span><select name="memory"></select></label>
+        <label class="check"><input type="checkbox" id="world-eula"> I accept the <a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noopener noreferrer">Minecraft EULA</a></label>
+      </div>
+      <div id="world-existing" hidden>
+        <label class="field"><span>Server</span><select id="world-server"></select></label>
+      </div>
+      <ul id="world-changes" class="plan"></ul>
+      <p id="world-problem" class="notice" hidden></p>
+      <div id="world-plugins"></div>
+    </div>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Add server</button></div>
+  </form>
+</dialog>
+
+<dialog id="world-edit-dialog">
+  <form>
+    <h2></h2>
+    <label class="field"><span>Short name<small>Used in /server. Letters a to z, digits, - and _.</small></span><input name="short" maxlength="16" pattern="[a-z0-9_\-]{1,16}" required autocomplete="off" autocapitalize="off"></label>
+    <label class="field"><span>Title in the menu</span><input name="title" maxlength="40" required></label>
+    <label class="field"><span>Icon in the menu</span><select name="icon"></select></label>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="world-remove-dialog">
+  <form>
+    <h2></h2>
+    <p>It becomes a server on its own again, with its earlier login settings and a free port. The world is not deleted.</p>
+    <fieldset id="world-copy"><legend>Copy these plugins to it, with their settings</legend><div></div></fieldset>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn danger">Remove from network</button></div>
+  </form>
+</dialog>
+
+<dialog id="net-update-dialog">
+  <form>
+    <h2>Update every world</h2>
+    <p id="net-update-status" role="status"></p>
+    <div id="net-update-worlds"></div>
+    <p>The whole network stops. Every world is backed up, updated and started once to see that it works. If one fails, all of them go back to how they are now.</p>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Update all</button></div>
+  </form>
+</dialog>
+
+<dialog id="plugin-dialog">
+  <form>
+    <h2 id="plugin-title"></h2>
+    <div id="plugin-choose">
+      <ul id="plugin-picks" class="picks" aria-label="Extensions to add"></ul>
+      <p><button type="button" id="plugin-upload" class="link">Upload a .cwplugin file</button>
+        <input id="plugin-file" type="file" accept=".cwplugin" hidden></p>
+    </div>
+    <div id="plugin-confirm" hidden>
+      <p id="plugin-about" class="words"></p>
+      <p>On this server it may:</p>
+      <ul id="plugin-powers" class="powers"></ul>
+      <p id="plugin-affects" class="notice" hidden></p>
+      <p class="notice">A plugin is a program that runs on this computer as the same user as CraftWarden. These permissions limit what it does through CraftWarden, but a harmful one could read or change any file you can. Add only ones you trust.</p>
+    </div>
+    <p class="error" role="alert" hidden></p>
+    <div class="buttons"><button type="button" class="btn" data-close>Cancel</button><button id="plugin-add-button" class="btn primary">Add</button></div>
+  </form>
+</dialog>
+
+<dialog id="plugin-log-dialog">
+  <form method="dialog">
+    <h2></h2>
+    <pre class="log"></pre>
+    <div class="buttons"><button class="btn primary">Done</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

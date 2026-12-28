@@ -1,0 +1,79 @@
+// A CraftWarden plugin. It starts as one that greets players when they join:
+// change it into what you need. PLUGINS.md describes everything it can do.
+package main
+
+import (
+	"log"
+	"strings"
+
+	"cwplugin/pluginkit"
+)
+
+const standard = "Welcome, {player}!"
+
+func main() {
+	p := pluginkit.New()
+	setUp(p)
+	if err := p.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// greet is the message for one player.
+func greet(greeting, player string) string {
+	if greeting == "" {
+		greeting = standard
+	}
+	return strings.ReplaceAll(greeting, "{player}", player)
+}
+
+// setUp says what the plugin does. Write logs with the log package, which goes
+// to standard error: standard output belongs to the panel.
+func setUp(p *pluginkit.Plugin) {
+	saved := func(network string) string {
+		var out struct{ Value string }
+		if err := p.Call("storage.get", map[string]any{"network": network, "key": "greeting"}, &out); err != nil {
+			log.Print(err)
+		}
+		return out.Value
+	}
+
+	p.Start = func() {
+		if err := p.Call("events.subscribe", map[string]any{"types": []string{"join"}}, nil); err != nil {
+			log.Print(err)
+		}
+	}
+	p.Event = func(e pluginkit.Event) {
+		if e.Type != "join" {
+			return
+		}
+		err := p.Call("message.send", map[string]any{
+			"server": e.Server, "parts": []map[string]string{{"text": greet(saved(e.Network), e.Player), "color": "green"}},
+		}, nil)
+		if err != nil {
+			log.Print(err)
+		}
+	}
+	p.Page = func(network, _ string) (pluginkit.Page, error) {
+		greeting := saved(network)
+		if greeting == "" {
+			greeting = standard
+		}
+		return pluginkit.Page{Blocks: []pluginkit.Block{
+			{Type: "text", Text: "Players on this server are greeted when they join."},
+			{Type: "form", Action: "save", Submit: "Save", Fields: []pluginkit.Field{{
+				Name: "greeting", Label: "Greeting", Type: "text", Value: greeting,
+				Help: "{player} is replaced by the player's name.",
+			}}},
+		}}, nil
+	}
+	// Every action has to be listed in plugin.json.
+	p.Action = func(a pluginkit.Action) (pluginkit.ActionResult, error) {
+		text, _ := a.Values["greeting"].(string)
+		if len([]rune(text)) > 200 {
+			return pluginkit.ActionResult{Error: &pluginkit.FieldError{Field: "greeting", Message: "Use at most 200 characters."}}, nil
+		}
+		err := p.Call("storage.set", map[string]any{"network": a.Network, "key": "greeting", "value": text}, nil)
+		return pluginkit.ActionResult{Notice: "Saved."}, err
+	}
+}

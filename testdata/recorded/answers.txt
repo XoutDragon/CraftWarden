@@ -1,0 +1,823 @@
+GET /api/session 200 application/json
+   object
+  .setupNeeded boolean
+  .user object
+  .user.links object
+  .user.manages boolean
+  .user.name string
+  .user.needsTwoStep list
+  .user.permissions list
+  .user.permissions[] string
+  .user.role string
+  .user.servers object
+  .user.twoStep boolean
+GET /api/users 200 application/json
+   list
+  [] object
+  [].name string
+  [].role string
+GET /api/system 200 application/json
+   object
+  .cores number
+  .memoryMB number
+GET /api/storage 200 application/json
+   object
+  .freeMB number
+  .measuring boolean
+  .servers object
+  .totalMB number
+GET /api/kinds 200 application/json
+   list
+  [] object
+  [].content string
+  [].id string
+  [].name string
+GET /api/versions 200 application/json
+   list
+  [] string
+GET /api/servers 200 application/json
+   list
+  [] object
+  [].backupWarning string
+  [].bedrockPort null
+  [].build string
+  [].cpu number
+  [].crashRestart boolean
+  [].eula boolean
+  [].id string
+  [].job null
+  [].kind string
+  [].maxPlayers string
+  [].memoryMB number
+  [].message string
+  [].name string
+  [].needsRestart boolean
+  [].network string
+  [].players list
+  [].players[] string
+  [].port number
+  [].protocol string
+  [].restartAt null
+  [].startedAt null or string
+  [].state string
+  [].usedMB number
+  [].version string
+GET /api/tokens 200 application/json
+   list
+  [] object
+  [].allServers boolean
+  [].created string
+  [].expires string
+  [].id string
+  [].lastUsed null
+  [].name string
+  [].permissions list
+  [].permissions[] string
+  [].servers list
+  [].servers[] string
+GET /api/curseforge 200 application/json
+   object
+  .keySet boolean
+GET /api/launchers 200 application/json
+   object
+  .changed boolean
+  .launchers list
+  .launchers[] object
+  .launchers[].name string
+  .launchers[].steps string
+  .launchers[].url string
+GET /api/backup-destinations 200 application/json
+   list
+  [] object
+  [].id string
+  [].marker string
+  [].name string
+  [].path string
+  [].type string
+GET /api/networks 200 application/json
+   list
+  [] object
+  [].cantLink string
+  [].group boolean
+  [].id string
+  [].memoryMB number
+  [].menu object
+  [].menu.enabled boolean
+  [].menu.text string
+  [].menu.title string
+  [].menuAvailable boolean
+  [].message string
+  [].motd string
+  [].name string
+  [].players list
+  [].players[] string
+  [].port number
+  [].proxy string
+  [].state string
+  [].step string
+  [].version string
+  [].worlds list
+  [].worlds[] object
+  [].worlds[].icon string
+  [].worlds[].kind string
+  [].worlds[].memoryMB number
+  [].worlds[].name string
+  [].worlds[].players list
+  [].worlds[].players[] string
+  [].worlds[].server string
+  [].worlds[].short string
+  [].worlds[].state string
+  [].worlds[].title string
+  [].worlds[].warnings list
+GET /api/menu-icons 200 application/json
+   list
+  [] string
+GET /api/plugins 200 application/json
+   list
+  [] object
+  [].author string
+  [].description string
+  [].id string
+  [].name string
+  [].permissions list
+  [].permissions[] string
+  [].problem string
+  [].servers list
+  [].servers[] object
+  [].servers[].id string
+  [].servers[].name string
+  [].state string
+  [].version string
+GET /api/plugins/official 200 application/json
+   list
+  [] object
+  [].description string
+  [].id string
+  [].name string
+  [].problem string
+  [].sha256 string
+  [].version string
+GET /api/plugins/development 200 application/json
+   object
+  .agent string
+  .askEveryTime boolean
+  .expires null
+  .folder string
+  .on boolean
+  .plugins list
+  .server string
+  .token string
+GET /api/roles 200 application/json
+   object
+  .accounts list
+  .accounts[] string
+  .roles list
+  .roles[] object
+  .roles[].id string
+  .roles[].manager string
+  .roles[].members list
+  .roles[].name string
+  .roles[].servers object
+  .roles[].servers.ccc list
+  .roles[].servers.ccc[] string
+GET /api/audit 200 application/json
+   object
+  .entries list
+  .entries[] object
+  .entries[].action string
+  .entries[].address string
+  .entries[].detail string
+  .entries[].kind string
+  .entries[].server string
+  .entries[].time string
+  .entries[].user string
+  .more boolean
+GET /api/sso 200 application/json
+   list
+GET /api/sso/settings 200 application/json
+   object
+  .providers list
+  .providers[] object
+  .providers[].clientId string
+  .providers[].directory string
+  .providers[].id string
+  .providers[].issuer string
+  .providers[].name string
+  .providers[].on boolean
+  .providers[].title string
+  .providers[].trouble string
+  .redirect string
+GET /api/sso/callback 303 text/html; charset=utf-8
+  1 bytes of text/html; charset=utf-8
+GET /api/servers/{id}/properties 200 application/json
+   list
+  [] object
+  [].key string
+  [].value string
+GET /api/servers/{id}/jvm-args 200 application/json
+   object
+  .args string
+GET /api/servers/{id}/backups 200 application/json
+   list
+  [] object
+  [].created string
+  [].id string
+  [].kind string
+  [].places list
+  [].places[] object
+  [].places[].id string
+  [].places[].name string
+  [].plans list
+  [].plans[] object
+  [].plans[].id string
+  [].plans[].name string
+  [].reason string
+  [].sizeMB number
+  [].version string
+  [].waiting list
+GET /api/servers/{id}/backup-plans 200 application/json
+   list
+  [] object
+  [].backups number
+  [].destination string
+  [].destinationName string
+  [].enabled boolean
+  [].everyHours number
+  [].id string
+  [].keep number
+  [].lastGood string
+  [].name string
+  [].next string
+  [].problem string
+  [].since null
+  [].waiting boolean
+GET /api/servers/{id}/schedules 200 application/json
+   object
+  .now string
+  .schedules list
+  .schedules[] object
+  .schedules[].action string
+  .schedules[].command string
+  .schedules[].days list
+  .schedules[].days[] number
+  .schedules[].enabled boolean
+  .schedules[].everyMinutes number
+  .schedules[].id string
+  .schedules[].last null
+  .schedules[].next string
+  .schedules[].problem string
+  .schedules[].time string
+  .schedules[].waiting boolean
+  .schedules[].warn boolean
+GET /api/servers/{id}/backup-schedule 200 application/json
+   object
+  .everyHours number
+  .keep number
+GET /api/servers/{id}/content 200 application/json
+   list
+  [] object
+  [].enabled boolean
+  [].file string
+  [].name string
+  [].optional boolean
+  [].pack boolean
+  [].projectId string
+  [].requiredBy list
+  [].side object
+  [].side.client string
+  [].side.server string
+  [].source string
+  [].version string
+  [].versionId string
+GET /api/servers/{id}/content/updates 200 application/json
+   list
+GET /api/servers/{id}/datapacks 200 application/json
+   list
+  [] object
+  [].description string
+  [].enabled boolean
+  [].folder boolean
+  [].name string
+  [].projectId string
+  [].title string
+  [].version string
+GET /api/servers/{id}/geyser 200 application/json
+   object
+  .alsoInstalls list
+  .available boolean
+  .enabled boolean
+  .port null
+  .reason string
+GET /api/servers/{id}/updates 200 application/json
+   object
+  .content number
+  .current string
+  .loader string
+  .minecraft list
+  .minecraft[] string
+  .pack null
+GET /api/servers/{id}/pack-link 200 application/json
+   object
+  .address string
+  .enabled boolean
+  .notes string
+  .problems list
+  .url string
+  .warnings list
+  .warnings[] string
+GET /api/servers/{id}/plugins 200 application/json
+   list
+  [] object
+  [].changed number
+  [].enabled boolean
+  [].name string
+  [].page object
+  [].page.name string
+  [].page.needs string
+  [].permissions list
+  [].permissions[] string
+  [].plugin string
+  [].problem string
+  [].state string
+  [].version string
+GET /api/servers/{id}/bedrock-update 409 application/json
+   object
+  .error string
+GET /api/geyser/versions 502 application/json
+   object
+  .error string
+GET /api/servers/{id}/content/search 200 application/json
+   object
+  .hits list
+  .hits[] object
+  .hits[].author string
+  .hits[].description string
+  .hits[].downloads number
+  .hits[].name string
+  .hits[].projectId string
+  .hits[].side object
+  .hits[].side.client string
+  .hits[].side.server string
+  .hits[].slug string
+  .limit number
+  .offset number
+  .total number
+GET /api/servers/{id}/optimize 200 application/json
+   object
+  .memory string
+  .numbers object
+  .numbers.addons number
+  .numbers.computerMB number
+  .numbers.fellBehind number
+  .numbers.limitMB number
+  .numbers.mostPlayers number
+  .numbers.neededMB number
+  .numbers.playedMinutes number
+  .numbers.simulationDistance number
+  .numbers.tickMS number
+  .numbers.viewDistance number
+  .players number
+  .speed string
+  .suggestions list
+  .suggestions[] object
+  .suggestions[].memoryMB number
+  .suggestions[].title string
+  .suggestions[].why string
+GET /api/servers/{id}/completions 200 application/json
+   object
+  .items list
+  .items[] string
+  .ready boolean
+  .usage string
+GET /api/servers/{id}/players 200 application/json
+   object
+  .bans boolean
+  .more boolean
+  .onlyAllowed boolean
+  .players list
+  .players[] object
+  .players[].allowed boolean
+  .players[].banned boolean
+  .players[].former boolean
+  .players[].lastSeen null
+  .players[].name string
+  .players[].online boolean
+  .players[].operator boolean
+  .players[].reason string
+  .unread list
+GET /api/servers/{id}/logs 200 application/json
+   list
+  [] object
+  [].crash boolean
+  [].modified string
+  [].name string
+  [].size number
+GET /api/servers/{id}/logs/text 200 application/json
+   object
+  .cut boolean
+  .text string
+GET /api/servers/{id}/world 200 application/json
+   object
+  .blocked string
+  .canStopCommandBlocks boolean
+  .exists boolean
+  .folder string
+  .name string
+  .version string
+GET /api/servers/{id}/files 200 application/json
+   object
+  .entries list
+  .entries[] object
+  .entries[].kind string
+  .entries[].modified string
+  .entries[].name string
+  .entries[].size number
+  .more boolean
+  .path string
+GET /api/servers/{id}/files/text 200 application/json
+   object
+  .text string
+  .version string
+GET /api/servers/{id}/files/download 200 application/octet-stream
+  1 bytes of application/octet-stream
+GET /api/servers/{id}/datapacks/search 200 application/json
+   object
+  .hits list
+  .hits[] object
+  .hits[].author string
+  .hits[].description string
+  .hits[].downloads number
+  .hits[].name string
+  .hits[].projectId string
+  .hits[].side object
+  .hits[].side.client string
+  .hits[].side.server string
+  .hits[].slug string
+  .limit number
+  .offset number
+  .total number
+GET /api/worlds/search 200 application/json
+   object
+  .hits list
+  .hits[] object
+  .hits[].author string
+  .hits[].byHand boolean
+  .hits[].description string
+  .hits[].downloads number
+  .hits[].name string
+  .hits[].page string
+  .hits[].projectId string
+  .offset number
+  .total number
+GET /api/modpacks/search 200 application/json
+   object
+  .hits list
+  .hits[] object
+  .hits[].author string
+  .hits[].description string
+  .hits[].downloads number
+  .hits[].name string
+  .hits[].projectId string
+  .hits[].slug string
+  .limit number
+  .offset number
+  .total number
+GET /api/modpacks/{project}/versions 200 application/json
+   list
+GET /api/plugins/{plugin}/log 200 application/json
+   list
+  [] string
+GET /api/servers/{id}/plugins/{plugin}/page 200 application/json
+   object
+  .blocks list
+  .blocks[] object
+  .blocks[].action string
+  .blocks[].columns list
+  .blocks[].columns[] string
+  .blocks[].fields list
+  .blocks[].fields[] object
+  .blocks[].fields[].help string
+  .blocks[].fields[].label string
+  .blocks[].fields[].name string
+  .blocks[].fields[].set boolean
+  .blocks[].fields[].type string
+  .blocks[].fields[].value string
+  .blocks[].items list
+  .blocks[].items[] object
+  .blocks[].items[].detail string
+  .blocks[].items[].text string
+  .blocks[].items[].url string
+  .blocks[].level string
+  .blocks[].rows list
+  .blocks[].rows[] object
+  .blocks[].rows[].buttons list
+  .blocks[].rows[].buttons[] object
+  .blocks[].rows[].buttons[].action string
+  .blocks[].rows[].buttons[].label string
+  .blocks[].rows[].buttons[].values object
+  .blocks[].rows[].buttons[].values.b string
+  .blocks[].rows[].cells list
+  .blocks[].rows[].cells[] string
+  .blocks[].submit string
+  .blocks[].text string
+  .blocks[].type string
+  .views list
+  .views[] object
+  .views[].id string
+  .views[].name string
+GET /api/servers/{id}/plugins/{plugin}/site 200 application/json
+   object
+  .link string
+  .url string
+GET /api/networks/{id}/console 200 application/json
+   list
+GET /api/networks/{id}/join 200 application/json
+   object
+  .both list
+  .both[] string
+  .changes list
+  .changes[] string
+  .joining list
+  .problem string
+  .shared list
+  .shared[] string
+GET /api/backup-destinations/{destination}/backups 200 application/json
+   list
+GET /api/backup-ssh/key 200 application/json
+   object
+  .publicKey string
+GET /api/port-forwarding 200 application/json
+   object
+  .asked boolean
+  .computer string
+  .external string
+  .found boolean
+  .gateway string
+  .how string
+  .items list
+  .items[] object
+  .items[].about string
+  .items[].blocked string
+  .items[].id string
+  .items[].kind string
+  .items[].listening boolean
+  .items[].name string
+  .items[].ours boolean
+  .items[].ports list
+  .items[].ports[] object
+  .items[].ports[].port number
+  .items[].ports[].protocol string
+  .items[].running boolean
+  .items[].server string
+  .items[].state string
+  .items[].warning string
+  .notice string
+  .outside string
+  .problem string
+  .router string
+  .way string
+GET /api/servers/{id}/backups/{backup}/file 200 application/zip
+  1 bytes of application/zip
+GET /api/join/{code} 200 application/json
+   object
+  .address string
+  .launchers list
+  .launchers[] object
+  .launchers[].name string
+  .launchers[].steps string
+  .launchers[].url string
+  .loader string
+  .loaderVersion string
+  .manual list
+  .manual[] object
+  .manual[].name string
+  .manual[].version string
+  .minecraft string
+  .name string
+  .notes string
+  .pack boolean
+  .updating boolean
+GET /api/join/{code}/pack.mrpack 200 application/x-modrinth-modpack+zip
+  1 bytes of application/x-modrinth-modpack+zip
+GET /api/servers/{id}/icon 200 image/png
+  1 bytes of image/png
+GET /api/networks/{id}/icon 200 image/png
+  1 bytes of image/png
+GET /api/branding 200 application/json
+   object
+  .background string
+  .logo string
+  .name string
+GET /api/branding/logo 200 image/png
+  1 bytes of image/png
+GET /api/branding/background 200 image/jpeg
+  1 bytes of image/jpeg
+GET /api/events servers
+   list
+  [] object
+  [].backupWarning string
+  [].bedrockPort null
+  [].build string
+  [].cpu number
+  [].crashRestart boolean
+  [].eula boolean
+  [].id string
+  [].job null
+  [].kind string
+  [].maxPlayers string
+  [].memoryMB number
+  [].message string
+  [].name string
+  [].needsRestart boolean
+  [].network string
+  [].players list
+  [].players[] string
+  [].port number
+  [].protocol string
+  [].restartAt null
+  [].startedAt null or string
+  [].state string
+  [].usedMB number
+  [].version string
+GET /api/events networks
+   list
+  [] object
+  [].cantLink string
+  [].group boolean
+  [].id string
+  [].memoryMB number
+  [].menu object
+  [].menu.enabled boolean
+  [].menu.text string
+  [].menu.title string
+  [].menuAvailable boolean
+  [].message string
+  [].motd string
+  [].name string
+  [].players list
+  [].players[] string
+  [].port number
+  [].proxy string
+  [].state string
+  [].step string
+  [].version string
+  [].worlds list
+  [].worlds[] object
+  [].worlds[].icon string
+  [].worlds[].kind string
+  [].worlds[].memoryMB number
+  [].worlds[].name string
+  [].worlds[].players list
+  [].worlds[].players[] string
+  [].worlds[].server string
+  [].worlds[].short string
+  [].worlds[].state string
+  [].worlds[].title string
+  [].worlds[].warnings list
+GET /api/events icons
+   object
+  .networks object
+  .networks.aaa string
+  .servers object
+  .servers.ccc string
+GET /api/events plugins
+   list
+  [] object
+  [].changed number
+  [].enabled boolean
+  [].name string
+  [].page object
+  [].page.name string
+  [].page.needs string
+  [].permissions list
+  [].permissions[] string
+  [].plugin string
+  [].problem string
+  [].state string
+  [].version string
+GET /api/events log
+   list
+  [] string
+POST /api/servers/{id}/content/plan 200 application/json
+   object
+  .conflicts list
+  .items list
+  .items[] object
+  .items[].blocked boolean
+  .items[].dependency boolean
+  .items[].file string
+  .items[].name string
+  .items[].projectId string
+  .items[].replaces string
+  .items[].size number
+  .items[].source string
+  .items[].version string
+  .items[].versionId string
+  .items[].versionType string
+  .needsStop boolean
+  .warnings list
+POST /api/servers/{id}/datapacks/plan 200 application/json
+   object
+  .file string
+  .name string
+  .projectId string
+  .size number
+  .version string
+  .versionId string
+  .versionType string
+  .warnings list
+POST /api/servers/{id}/updates/check 200 application/json
+   object
+  .checkId string
+  .items list
+  .items[] object
+  .items[].file string
+  .items[].mayKeep boolean
+  .items[].name string
+  .items[].neededBy list
+  .items[].newVersion string
+  .items[].note string
+  .items[].status string
+  .items[].unknown boolean
+  .version string
+  .warnings list
+POST /api/networks/{id}/updates/check 200 application/json
+   object
+  .current string
+  .holding list
+  .version string
+  .worlds list
+  .worlds[] object
+  .worlds[].checkId string
+  .worlds[].error string
+  .worlds[].items list
+  .worlds[].name string
+  .worlds[].server string
+  .worlds[].warnings list
+PATCH /api/servers/{id}/properties 200 application/json
+   object
+  .applied list
+  .restart list
+  .restart[] string
+POST /api/servers/{id}/plugins/{plugin}/actions/{action} 200 application/json
+   object
+  .notice string
+POST /api/world-uploads/folder 200 application/json
+   object
+  .uploadId string
+POST /api/tokens 200 application/json
+   object
+  .allServers boolean
+  .created string
+  .expires null
+  .id string
+  .lastUsed null
+  .name string
+  .permissions list
+  .permissions[] string
+  .servers list
+  .token string
+POST /api/users 200 application/json
+   object
+  .name string
+  .role string
+POST /api/roles 200 application/json
+   object
+  .id string
+  .manager string
+  .members list
+  .name string
+  .servers object
+  .servers.ccc list
+  .servers.ccc[] string
+POST /api/servers 200 application/json
+   object
+  .backupWarning string
+  .bedrockPort null
+  .build string
+  .cpu number
+  .crashRestart boolean
+  .eula boolean
+  .id string
+  .job object
+  .job.kind string
+  .job.progress number
+  .job.step string
+  .kind string
+  .maxPlayers string
+  .memoryMB number
+  .message string
+  .name string
+  .needsRestart boolean
+  .network string
+  .players list
+  .port number
+  .protocol string
+  .restartAt null
+  .startedAt null
+  .state string
+  .usedMB number
+  .version string
+GET /api/servers/{id}/properties 404 application/json
+   object
+  .error string

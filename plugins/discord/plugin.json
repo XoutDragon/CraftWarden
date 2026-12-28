@@ -1,0 +1,14 @@
+{
+  "id": "discord", "name": "Discord bridge (beta)", "version": "1.0.0-beta", "api": 1,
+  "description": "Beta. Chat and server events in Discord, and server commands for people you choose", "author": "CraftWarden",
+  "permissions": ["view", "message", "control"],
+  "page": {"name": "Discord (beta)", "needs": "manage"},
+  "actions": {
+    "connect": "manage", "use": "manage", "remove-bot": "manage", "channels": "manage", "refresh": "manage",
+    "reconnect": "manage", "person-add": "manage", "person-remove": "manage",
+    "event-toggle": "manage", "event-edit": "manage", "event-save": "manage", "event-reset": "manage",
+    "custom-delete": "manage", "add-start": "manage", "add-world": "manage", "add-line": "manage",
+    "add-save": "manage", "back": "manage"
+  },
+  "programs": {}
+}

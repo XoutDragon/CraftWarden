@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Help</title>
+<body>
+<details><summary>Start your first server</summary>
+<ol>
+<li>Open <a href="#/">Servers and networks</a> and choose <b>Create a server</b>.</li>
+<li>Pick a type. Paper takes plugins, Fabric, NeoForge and Forge take mods, and Bedrock is for phones and consoles.</li>
+<li>Press <b>Start</b> on its page. The first start takes longest, because it makes the world.</li>
+<li>In Minecraft on this computer, choose <b>Multiplayer</b> and add the address shown under the server's name.</li>
+</ol></details>
+<details><summary>Let friends join</summary>
+<p>The address under a server's name is the one you opened CraftWarden with. <code>localhost</code> works only on this computer.</p>
+<ul>
+<li><b>In the same home:</b> use this computer's address on your network, such as <code>192.168.1.20</code>, and allow Java through the firewall.</li>
+<li><b>Over the internet:</b> an admin opens <a href="#/ports">Port forwarding</a> in Settings and presses <b>Open</b> beside the server. If the router can't be asked, the page lists the ports to enter there by hand. Then share the address it shows.</li>
+<li><b>If your provider uses CGNAT:</b> open ports can't work, because several customers share one address. The page says so when it can tell, and lists other ways, such as playit.gg.</li>
+</ul>
+<p>CraftWarden opens no port until an admin asks for it. To choose who may join, open <b>Players</b> and let in only allowed players. <b>Invite players</b>, on the same page, makes a page that shows your friends how to join.</p></details>
+<details><summary>Add mods, plugins and datapacks</summary>
+<p>Open <b>Add-ons</b> on a server's page. It lists what is installed, and searches for more. Restart the server afterwards.</p>
+<p>Mods and modpacks can come from Modrinth or CurseForge. CurseForge needs a key of your own, which an admin adds in <a href="#/settings">Settings</a>.</p></details>
+<details><summary>Back up and restore</summary>
+<p>Open <b>Backups</b> and choose <b>Back up now</b>. It works while people play. A backup plan does it on a schedule, and can save to another disk, a synced folder or another computer.</p>
+<p>A copy on the same disk is lost with that disk, so add a second place for worlds you care about.</p></details>
+<details><summary>Give the panel your own name and logo</summary>
+<p>An admin opens <a href="#/branding">Branding</a> under Settings. It sets the name, the logo and the picture behind the sign-in page. Everyone who can open the panel's address sees them.</p></details>
+<details><summary>Restart by itself</summary>
+<p>A server that crashes is started again after a moment. If it keeps crashing, CraftWarden gives up and says so. A server that you stop stays off.</p>
+<p>To restart at set times, or to send a command such as <code>say</code>, open <b>Settings</b> on the server's page, then <b>Restarts</b>. A nightly restart helps servers with many mods, which slowly use more memory. Most others don't need one.</p></details>
+<details><summary>Use your own map</summary>
+<p>Open <b>World</b> before the server's first start, and import a map from your computer or from CurseForge. A server that already has a world keeps it: delete the world's folder under <b>Files</b> first, which moves it to the trash.</p></details>
+<details><summary>Bring a server from another panel</summary>
+<p>Stop the server in its old panel. Then choose <b>Create a server</b>, <b>Existing server</b>, and point CraftWarden at its folder, or upload that folder or a backup of it. The world, mods or plugins, settings, operators and bans are copied, and the original is not changed.</p>
+<ul>
+<li><b>Crafty:</b> <code>servers/</code> and the server's long id, in Crafty's folder, or a backup's .zip.</li>
+<li><b>Pterodactyl or Pelican:</b> <code>/var/lib/pterodactyl/volumes/</code> and the server's long id, or a downloaded backup.</li>
+<li><b>AMP:</b> the <code>Minecraft</code> folder inside the instance's.</li>
+<li><b>MCSManager:</b> <code>data/InstanceData/</code> and the instance's id, in the daemon's folder.</li>
+</ul></details>
+<details><summary>Join several worlds in a network</summary>
+<p>A network gives several servers one address. Players move between them with <code>/server</code>, or with a menu on Minecraft 1.21.6 and newer. Choose <b>Create a network</b>, or <b>Add a world</b> on the World page of a Paper or Fabric server.</p></details>
+<details><summary>Write the message players see in their server list</summary>
+<p>Open the server's or network's <b>Settings</b> and choose <b>Edit message</b>. <b>Ideas</b> in the toolbar has ready-made ones to start from. The toolbar changes the whole message, or only the text you select. Paper servers and networks can show any color; the others have Minecraft's 16.</p></details>
+<details><summary>Let phones and consoles join</summary>
+<p>Players on Bedrock Edition can join Paper, Fabric and NeoForge servers through Geyser. Choose <b>Geyser + Floodgate</b> when you create a server, or turn on Bedrock players in the <b>Settings</b> of one you have. Its Bedrock port is shown there; open it under <a href="#/ports">Port forwarding</a> too. The <b>Bedrock</b> type is a server for them alone.</p></details>
+<details><summary>Share the work</summary>
+<p>An admin adds people in <a href="#/accounts">Accounts</a>.</p>
+<ul>
+<li><b>Viewers</b> look, and change nothing.</li>
+<li><b>Operators</b> also start and stop servers, use the console, read logs, look after players and back up.</li>
+<li><b>Admins</b> can do everything.</li>
+<li><b>Only custom roles</b> gives nothing by itself.</li>
+</ul>
+<p>A <b>custom role</b> gives its members more on chosen servers: tick what they may do on each. Its manager can choose who is in it. <b>Files</b> and <b>Mods and plugins</b> let a person run programs on this computer, so give them only to people you trust like an admin.</p></details>
+<details><summary>Sign in with a code too</summary>
+<p>Under <a href="#/account">Account</a>, turn on two-step sign-in to be asked for a code from an authenticator app as well. Keep the recovery codes it gives you. If both are lost, an admin can turn it off on the Accounts page.</p></details>
+<details><summary>Signing in with Microsoft, Google or another account</summary>
+<p>If an admin has set it up, link your account under <a href="#/account">Account</a> first. The sign-in page then has a button for it. Admins set providers up under Accounts, where the steps for each are shown. Google needs the panel to have https and a real domain name.</p></details>
+<details><summary>See who did what</summary>
+<p>The <b>Audit log</b> lists who did what and when. Admins see it, and the accounts an admin ticks in <a href="#/accounts">Accounts</a>.</p></details>
+<details><summary>When something goes wrong</summary>
+<ul>
+<li><b>It crashed or won't start:</b> open <b>Console</b>, then <b>Earlier logs</b>, and look for problems in the newest one. An add-on made for another Minecraft version is a common cause.</li>
+<li><b>The port is already in use:</b> another program or server has it. Change the port in the server's <b>Settings</b>.</li>
+<li><b>It is slow:</b> play for ten minutes, then press <b>Optimize</b> on the server's page. It lists what would help, and changes nothing until you choose.</li>
+<li><b>An update broke it:</b> restore the backup from before the update, under <b>Backups</b>.</li>
+</ul></details>
+<section>
+<h2>Credits</h2>
+<p>CraftWarden is made by XoutDragon. It is free software under the GNU Affero General Public License, version 3, and comes without warranty. <a href="https://github.com/XoutDragon/CraftWarden">Get the source code</a>. Extensions can have any license. A changed version needs its own name and logo.</p>
+<p>It is not an official Minecraft product, and is not approved by or associated with Mojang or Microsoft.</p>
+<h3>Services it uses</h3>
+<dl>
+<dt><a href="https://modrinth.com">Modrinth</a></dt><dd>Mods, plugins, modpacks and datapacks</dd>
+<dt><a href="https://www.curseforge.com">CurseForge</a></dt><dd>Mods, modpacks and maps, with your own key</dd>
+</dl>
+<h3>Software it sets up</h3>
+<dl>
+<dt><a href="https://papermc.io">PaperMC</a></dt><dd>Paper servers, and Velocity for networks</dd>
+<dt><a href="https://fabricmc.net">Fabric</a>, <a href="https://neoforged.net">NeoForge</a>, <a href="https://minecraftforge.net">Forge</a></dt><dd>Servers with mods</dd>
+<dt><a href="https://geysermc.org">GeyserMC</a></dt><dd>Geyser and Floodgate, for Bedrock players</dd>
+<dt><a href="https://adoptium.net">Eclipse Temurin</a></dt><dd>Java</dd>
+</dl>
+<h3>Inside CraftWarden</h3>
+<dl>
+<dt><a href="https://github.com/IdreesInc/Monocraft">Monocraft</a> by Idrees Hassan</dt><dd>The font its headings are made from, SIL Open Font License 1.1</dd>
+<dt><a href="https://go.dev">Go</a></dt><dd>The language it is written in, with golang.org/x/oauth2, sync, sys and time</dd>
+<dt><a href="https://github.com/coder/websocket">coder/websocket</a></dt><dd>Connections to Minecraft servers and extensions</dd>
+<dt><a href="https://pkg.go.dev/rsc.io/qr">rsc.io/qr</a></dt><dd>QR codes, for two-step sign-in</dd>
+<dt><a href="https://github.com/modelcontextprotocol/go-sdk">MCP Go SDK</a>, <a href="https://github.com/google/jsonschema-go">jsonschema-go</a>, <a href="https://github.com/yosida95/uritemplate">uritemplate</a>, <a href="https://github.com/segmentio/encoding">segmentio/encoding and asm</a></dt><dd>Access for AI agents</dd>
+</dl>
+<p>Each release comes with THIRD-PARTY-NOTICES.txt, which has the full licenses.</p>
+</section>
+</body>
+</html>

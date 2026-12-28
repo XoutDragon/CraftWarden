@@ -1,0 +1,53 @@
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"io"
+	"testing"
+
+	"cwplugin/pluginkit"
+)
+
+func TestGreet(t *testing.T) {
+	if got := greet("", "Steve"); got != "Welcome, Steve!" {
+		t.Fatal(got)
+	}
+}
+
+// The plugin runs here as it does under the panel, with the test as the panel.
+func TestPage(t *testing.T) {
+	in, toPlugin := io.Pipe()
+	fromPlugin, out := io.Pipe()
+	p := pluginkit.NewOn(in, out)
+	setUp(p)
+	go p.Run()
+	defer toPlugin.Close()
+
+	fmt.Fprintln(toPlugin, `{"jsonrpc":"2.0","id":1000,"method":"page.get","params":{"network":"n","view":""}}`)
+	lines := bufio.NewScanner(fromPlugin)
+	for lines.Scan() {
+		var m struct {
+			ID     int             `json:"id"`
+			Method string          `json:"method"`
+			Result json.RawMessage `json:"result"`
+		}
+		if err := json.Unmarshal(lines.Bytes(), &m); err != nil {
+			t.Fatal(err)
+		}
+		if m.Method != "" { // a call, such as storage.get: answer with nothing saved
+			fmt.Fprintf(toPlugin, `{"jsonrpc":"2.0","id":%d,"result":{}}`+"\n", m.ID)
+			continue
+		}
+		var page pluginkit.Page
+		if err := json.Unmarshal(m.Result, &page); err != nil {
+			t.Fatal(err)
+		}
+		if len(page.Blocks) != 2 || page.Blocks[1].Action != "save" {
+			t.Fatalf("%+v", page)
+		}
+		return
+	}
+	t.Fatal("no page")
+}

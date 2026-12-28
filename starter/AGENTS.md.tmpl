@@ -1,0 +1,45 @@
+# {{NAME}}, a CraftWarden plugin
+
+A CraftWarden plugin is a separate program that adds a tab and features to the
+CraftWarden panel. It is not a Minecraft mod or a Paper plugin. **Read
+PLUGINS.md first**: it lists every call, event, permission and page block. Do
+not guess names that aren't in it.
+
+- `plugin.json`: name, permissions, the tab and its actions.
+- `main.go`: the plugin. `pluginkit/` handles the messages; leave it as it is.
+- Only the Go standard library is needed.
+- The author chooses this plugin's license. `pluginkit/` has its own, which
+  asks for nothing.
+
+## Build and check
+
+The CraftWarden program here is `{{PROGRAM}}`.
+
+```
+go test ./...
+{{PROGRAM}} plugin check .
+{{PROGRAM}} plugin pack --quick .
+```
+
+- `check` builds the plugin, runs it against a pretend panel, sends it one of
+  each event it asks for, opens its page and lists every problem. It runs the
+  program on this computer.
+- `pack --quick` writes `dist/{{ID}}.cwplugin` for this computer only. Without
+  `--quick` it builds for Windows, Linux and Mac, to share with others.
+
+## Try it on the running panel
+
+If the CraftWarden MCP server has a `plugin_guide` tool, plugin development is
+on: call it, then pack into the folder it names and use `plugin_load`,
+`plugin_send_event`, `plugin_open_page`, `plugin_run_action` and `plugin_log`.
+If it has no such tool, an admin turns it on under **AI agents** in the panel.
+
+An admin installs the package in a server's **Settings**, where they see what it
+may do.
+
+## Rules
+
+- Standard output is for the panel's messages only. Log with the `log` package.
+- Ask only for the permissions the plugin uses.
+- Every action a page sends must be in `plugin.json` under `actions`.
+- A server's id and its network's id are different things.

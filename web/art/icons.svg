@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Outlines on a grid of 24, two wide, with square corners. They take the colour of the text beside them. -->
+  <symbol id="player" viewBox="0 0 24 24"><path d="M3 22V12h6V9H7V2h10v7h-2v3h6v10"/></symbol>
+  <symbol id="console" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM7 9l3 3-3 3M12 16h5"/></symbol>
+  <symbol id="addons" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 13v8M13 17h8"/></symbol>
+  <symbol id="backups" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></symbol>
+  <symbol id="world" viewBox="0 0 24 24"><path d="M8 3h8v2h3v3h2v8h-2v3h-3v2H8v-2H5v-3H3V8h2V5h3zM3 12h18M12 3v18"/></symbol>
+  <symbol id="files" viewBox="0 0 24 24"><path d="M3 5h7v3h11v11H3z"/></symbol>
+  <symbol id="extensions" viewBox="0 0 24 24"><path d="M4 9h4V5h5v4h5v4h3v4h-3v4H4z"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><path d="M10 3h4v3h4v4h3v4h-3v4h-4v3h-4v-3H6v-4H3v-4h3V6h4zM10 10h4v4h-4z"/></symbol>
+  <symbol id="servers" viewBox="0 0 24 24"><path d="M3 4h18v6H3zM3 14h18v6H3zM7 7h2M7 17h2"/></symbol>
+  <symbol id="order" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h3M3 12h3M3 18h3"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h8"/></symbol>
+</svg>

@@ -1,0 +1,88 @@
+# Tests the testing branch on Windows and macOS each night and keeps builds of
+# it to download from the run's page. GitHub only runs schedules from main.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 7 * * *" # 07:00 UTC
+  workflow_dispatch: # "Run workflow" on the Actions page; always builds
+
+permissions:
+  contents: read
+  actions: read # to look for last night's build
+
+concurrency:
+  group: nightly
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.look.outputs.sha }}
+      build: ${{ steps.look.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: testing
+      # A build is kept only after the tests pass, so a commit that failed is
+      # tried again the next night.
+      - name: Is there anything new?
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          built=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=nightly-$sha" \
+            --jq '[.artifacts[] | select(.expired | not)] | length')
+          build=true
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$built" -gt 0 ]; then
+            build=false
+            echo "Nothing new on testing since the last build." >>"$GITHUB_STEP_SUMMARY"
+          fi
+          { echo "sha=$sha"; echo "build=$build"; } >>"$GITHUB_OUTPUT"
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.changes.outputs.sha }}
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go build .
+      - name: Download a real Java and run it
+        run: go test -v -run TestRealJavaDownload ./internal/platform
+        env:
+          CRAFTWARDEN_REAL_DOWNLOADS: "1"
+
+  build:
+    needs: [changes, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.changes.outputs.sha }}
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: ./release.sh "nightly-$(date -u +%Y%m%d)-$(git rev-parse --short HEAD)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nightly-${{ needs.changes.outputs.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

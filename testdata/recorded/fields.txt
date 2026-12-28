@@ -1,0 +1,268 @@
+,omitempty string; ,omitempty []byte
+action string; name string
+agreed []string; plugins map[string]string
+allow bool; sha256 string
+applied []string; restart []string
+args string
+asked bool; found bool; how string; router string; gateway string; computer string; external string; outside string; way string; problem string; notice string; items []{}
+available bool; reason string; enabled bool; port *int; alsoInstalls []string
+binary {}
+cells []string; buttons,omitempty []{}
+challenge string; code string
+checkId string; disable []string; keep []string
+checkId string; version string; items []{}; warnings []string; blocked,omitempty []{}; packVersionId,omitempty string; holding,omitempty []string
+client string; server string
+code int; message string
+code string
+code string; name string; password string
+command string
+config {}; trash string; setContent,omitempty bool; content,omitempty []byte
+copies []{}; waiting []{}; replaced,omitempty []string
+count int
+current string; latest string; newer bool
+current string; minecraft []string; loader string; content int; pack *{}
+current string; new string
+data []{}
+data []{}; pagination {}
+data {}
+description any
+destination string; backup string; plans []string
+done string
+downloadType string; downloadUrl string
+downloads {}; javaVersion {}
+enabled *bool
+enabled *bool; force bool
+enabled bool
+enabled bool; address string; notes string
+enabled bool; address string; notes string; url string; problems []string; warnings []string
+enabled bool; code string; address string; notes string
+enabled bool; permissions []string; settings map[string][]byte; links,omitempty map[string]string
+enabled bool; title string; text string
+entries []{}; more bool
+events []string
+everyHours int; keep int
+field,omitempty string; message string
+file string
+file string; name string; projectId string; versionId string; version string; enabled bool; source string; pack bool; optional bool; side {}; requiredBy []string; icon,omitempty string
+file string; name string; projectId string; versionId string; version string; versionType string; source string
+file string; name string; projectId,omitempty string; versionId,omitempty string; version,omitempty string; published,omitzero time; sha512 string; clientSide,omitempty string; serverSide,omitempty string; source string; pack,omitempty bool; optional,omitempty bool; requires,omitempty []{}; incompatible,omitempty []{}
+file string; name string; status string; newVersion string; unknown bool; mayKeep bool; takenOut,omitempty bool; note string; neededBy []string
+file string; sha256 string; version string
+folder string
+folder string; exists bool; name string; version string; blocked string; canStopCommandBlocks bool
+formatVersion int; game string; versionId string; name string; summary,omitempty string; files []{}; dependencies map[string]string
+from string; to string
+hashes {}; url string; filename string; primary bool; size int64; file_type string
+hits []{}; offset int; limit int; total int
+hits []{}; offset int; limit int; total_hits int
+hits []{}; offset int; total int
+host string; port int
+hostKey string; fingerprint string
+id int64; gameId int; name string; slug string; summary string; classId int; downloadCount int64; authors []{}; links {}; allowModDistribution *bool
+id int64; modId int64; displayName string; fileName string; releaseType int; fileDate time; fileLength int64; downloadUrl string; hashes []{}; gameVersions []string; dependencies []{}; isServerPack bool; serverPackFileId int64
+id int; channel string; downloads map[string]{}
+id int; error []byte
+id string
+id string; action string; command,omitempty string; warn,omitempty bool; enabled bool
+id string; created time; reason string; version string; kind string; bytes int64; files int; content,omitempty bool; extra,omitempty int; zipSize int64; sha256,omitempty string; plans,omitempty []string; staged,omitempty bool
+id string; created time; sizeMB int64; reason string; version string; kind string; plans []{}; places []{}; waiting []string
+id string; name string
+id string; name string; content string; unavailable,omitempty string
+id string; name string; destination string; destinationName string; everyHours int; keep int; enabled bool; lastGood *time; next *time; problem string; since *time; waiting bool; backups int
+id string; name string; destination string; everyHours int; keep int; enabled bool; created time; lastGood,omitzero time; problem,omitempty string; since,omitzero time
+id string; name string; hash string; permissions []string; allServers,omitempty bool; servers []string; created time; expires,omitempty *time; lastUsed,omitempty *time
+id string; name string; issuer string; clientId string; clientSecret string
+id string; name string; kind string; version string; build,omitempty string; memoryMB int; javaMajor int; jvmArgs,omitempty []string; launch,omitempty []string; sha256,omitempty string; extraArgs,omitempty []string; installed bool; created time; geyser,omitempty bool; bedrockPort,omitempty int; wantsGeyser,omitempty bool; networkId,omitempty string; link,omitempty *{}; groupName,omitempty string; pack,omitempty *{}; backupEveryHours,omitempty int; backupKeep,omitempty int; noCrashRestart,omitempty bool; pending,omitempty []{}; managementBefore,omitempty []{}
+id string; name string; manager string; servers map[string][]string; members []string; twoStep,omitempty bool
+id string; name string; permissions []string; allServers bool; servers []string; created time; expires *time; lastUsed *time
+id string; name string; type string; path string; host,omitempty string; port,omitempty int; user,omitempty string; hostKey,omitempty string; marker string
+id string; name string; version string; api int; description string; author string; permissions []string; page,omitempty *{}; actions,omitempty map[string]string; programs map[string]string
+id string; name string; version string; description string; author string; permissions []string; state string; problem string; servers []{}
+id string; name string; version string; description string; sha256 string; problem,omitempty string
+id string; name string; version string; port int; state string; step string; message string; worlds []{}; players []string; memoryMB int; cantLink string; menu {}; motd string; menuAvailable bool; proxy string; group bool
+id string; network string; name string; kind string; version string; build string; memoryMB int; port int; protocol string; bedrockPort *int; state string; message string; job *{}; eula bool; needsRestart bool; players []string; maxPlayers string; startedAt *time; cpu float64; usedMB int64; backupWarning string; crashRestart bool; restartAt *time
+id string; ports []{}
+id string; primary bool
+id string; project_id string; version_number string; version_type string; date_published time; game_versions []string; loaders []string; files []{}; dependencies []{}
+id string; server string; name string; kind string; about string; ports []{}; running bool; blocked string; warning string
+id string; slug string; title string; client_side string; server_side string; icon_url string; categories []string
+id string; title string; name string; issuer string; directory string; clientId string; on bool; trouble string
+id string; type string; url string; releaseTime time
+id string; version string; provides []byte; environment string; breaks map[string][]byte
+id_token string; error string; error_description string
+iss string; sub string; aud []byte; azp string; exp float64; nonce string; email string; preferred_username string; name string
+issuer string; authorization_endpoint string; token_endpoint string
+item string; server string; name string; client {}; forGood,omitempty bool
+items []{}; conflicts []string; warnings []string; needsStop bool
+jsonrpc string; id,omitempty *int64; method,omitempty string; params,omitempty []byte; result,omitempty []byte; error,omitempty *{}
+jsonrpc string; id,omitempty []byte; method,omitempty string; params,omitempty []byte; result,omitempty []byte; error,omitempty *{}
+key string
+key string; value string
+kind string; step string; progress int
+label string; action string; values,omitempty map[string]any; confirm,omitempty string; danger,omitempty bool
+launchers []{}
+launchers []{}; changed bool
+limitMB int; neededMB int; computerMB int; addons int; mostPlayers int; playedMinutes int; fellBehind int; tickMS float64; viewDistance int; simulationDistance int
+link string; checksum string
+links []{}
+majorVersion int
+minecraft {}; manifestType string; manifestVersion int; name string; version string; files []{}; overrides string
+mirrored {}; plans []{}
+modId int64; relationType int
+motd string
+name *string; port *int; order []string
+name string
+name string; address string; minecraft string; loader string; loaderVersion string; notes string; pack bool; updating bool; manual []{}; bedrock,omitempty bool; launchers []{}
+name string; crash bool; size int64; modified time
+name string; destination string; everyHours int; keep int; enabled *bool
+name string; enabled bool; folder bool; description string; projectId string; title string; version string; icon,omitempty string
+name string; issuer string; directory string; clientId string; clientSecret string
+name string; kind string; size int64; modified time
+name string; kind string; version string; memoryMB int; eula bool
+name string; kind string; version string; memoryMB int; geyser bool; pack *{}; import *{}
+name string; label string; type string; help,omitempty string; value,omitempty any; set,omitempty bool; options,omitempty []{}
+name string; logo string; background string
+name string; manager string; servers map[string][]string; twoStep bool
+name string; memoryMB int
+name string; needs string
+name string; online bool; operator bool; allowed bool; banned bool; reason string; lastSeen *time; former bool
+name string; password string
+name string; password string; role string
+name string; permissions []string; allServers bool; servers []string; expiresDays int
+name string; port int; ip,omitempty string; order []string; worlds map[string]*{}; menu {}; motd,omitempty string; proxy,omitempty *{}; made,omitempty bool
+name string; role string; audit,omitempty bool; twoStep,omitempty bool; links,omitempty []string
+name string; role string; permissions []string; servers map[string][]string; manages bool; twoStep bool; needsTwoStep []string; links map[string]string
+name string; role string; salt []byte; rounds int; hash []byte; audit,omitempty bool; twoStep,omitempty *{}; links,omitempty []{}
+name string; salt []byte; expires time
+name string; sha256 string
+name string; url string; steps string
+name string; uuid string; xuid string; reason string; expires string; permission string
+name string; version string
+name string; version string; url,omitempty string
+name string; version string; versions []{}
+name string; world {}
+network string; server string; view string; action string; values map[string]any; user string
+network string; server string; view string; can []string
+next *time; last *time; problem string; waiting bool
+now string; schedules []{}
+on bool; token string; agent string; server string; folder string; askEveryTime bool; expires *time; plugins []{}
+onlyAllowed bool; bans bool; players []{}; more bool; unread []string
+pack *{}; items []{}
+pack {}
+package {}
+page,omitempty *{}; notice,omitempty string; error,omitempty *{}
+panel string; destinations []{}
+panel string; server string; name string; backup {}
+password string
+password string; code string
+path string
+path string; entries []{}; more bool
+path string; hashes map[string]string; env,omitempty *{}; downloads []string; fileSize int64
+path string; name string; version string; dataPacks []string; owner string
+path string; sha512 string; optional,omitempty bool; override,omitempty bool
+path string; text string; version string
+place string; meta {}; plans []string; removing,omitempty bool
+players int; memory string; speed string; suggestions []{}; numbers {}
+plugin string
+plugin string; action string; values,omitempty map[string]any
+plugin string; name string; state string; problem string; version string; file string; sha256 string; permissions []string; granted []string
+plugin string; name string; version string; enabled bool; state string; problem string; permissions []string; page *{}; changed int
+plugin string; permissions []string
+plugin string; type string; player,omitempty string; message,omitempty string; title,omitempty string; line,omitempty string; version,omitempty string; ok,omitempty *bool
+plugin string; view,omitempty string
+port int; before {}
+port int; ip string
+port int; protocol string
+problem string; changes []string; shared []string; both []string; joining []string
+program string
+project,omitempty string; version,omitempty string
+projectID int64; fileID int64; required bool
+projectId string
+projectId string; fileId string; name string; fileName string; url string; required bool; supplied bool
+projectId string; name string; description string; author string; downloads int64; page string; byHand bool
+projectId string; slug string; name string; description string; author string; downloads int64
+projectId string; slug string; name string; description string; author string; downloads int64; side {}; icon,omitempty string
+projectId string; versionId string
+projectId string; versionId string; name string; version string; versionType string; file string; size int64; replaces string; dependency bool; source string; blocked bool; url,omitempty string
+projectId string; versionId string; name string; version string; versionType string; file string; size int64; warnings []string
+projectId string; versionId string; source string
+projectId string; versionId string; uploadId string; source string
+projectId,omitempty string; versionId,omitempty string; source,omitempty string
+projectId,omitempty string; versionId,omitempty string; source,omitempty string; name string; version string; files []{}
+project_id string; slug string; title string; description string; author string; downloads int64; client_side string; server_side string; icon_url string
+provider string; issuer string; subject string; as,omitempty string
+ready bool; items []string; usage string
+redirect string; providers []{}
+result {}
+role string; password string; audit *bool; twoStep *bool; unlink bool
+roles []{}; accounts []string
+secret []byte; last int64; recovery []string
+secret string; uri string; qr []string
+server *{}
+server string
+server string; command string
+server string; create *{}; upload *{}
+server string; disable []string; keep []string
+server string; from string; to string; copy []string
+server string; lines,omitempty int
+server string; name string; checkId string; items []{}; warnings []string; error string
+server string; name string; short string; title string; icon string; kind string; state string; players []string; memoryMB int; warnings []string
+server string; network string
+server string; network string; by string; lines int; types []string; console bool; parts []{}; command string; version string; packVersionId string; checkId string; disable []string; keep []string; worlds []{}; folder string; major int; key string; value []byte
+server string; players,omitempty int
+server string; projectId string; versionId,omitempty string; source,omitempty string; shown,omitempty []string
+server string; query string; source,omitempty string; offset,omitempty int
+server string; version,omitempty string; packVersionId,omitempty string; checkId,omitempty string; disable,omitempty []string; keep,omitempty []string
+serverName string
+servers map[string]int64; measuring bool; freeMB int64; totalMB int64
+setupNeeded bool; user *{}
+sha1 string; url string
+sha256 string
+sha512 string; sha1 string
+shared *bool
+short *string; title *string; icon *string
+short string; title string; icon string
+shown []string
+shown bool
+state string; ours bool; listening bool
+step string; panel []byte; content []byte; hasContent bool
+target string; from map[string]string; backups map[string]string
+text string; color,omitempty string
+text string; cut bool
+text string; detail,omitempty string; url,omitempty string
+text string; version string
+time time; user string; kind string; address,omitempty string; action string; server,omitempty string; detail,omitempty string
+time,omitempty string; days,omitempty []int; everyMinutes,omitempty int
+title string; why string; memoryMB,omitempty int; setting,omitempty *{}; open,omitempty string
+token string
+token string; server string; folder string; askEveryTime bool
+totalCount int
+type string; server string; network string; from,omitempty string; time time; player,omitempty string; message,omitempty string; title,omitempty string; line,omitempty string; version,omitempty string; ok,omitempty *bool
+type string; text,omitempty string; level,omitempty string; action,omitempty string; fields,omitempty []{}; submit,omitempty string; confirm,omitempty string; columns,omitempty []string; rows,omitempty []{}; items,omitempty []{}; server,omitempty string; empty,omitempty string
+uploadId string
+uploadId string; id string; name string; version string; description string; author string; permissions []string; affects []{}; replaces *{}
+uploadId string; name string; kind string; version string; warnings []string; blocked []{}
+uploadId string; size int64; name string; kind string; version string; whole bool; notes []string
+uploadId string; size int64; worlds []{}
+uploadId string; world string; name string; kind string; memoryMB int; eula bool; skipPacks []string
+uploadId string; world string; skipPacks []string; commandBlocks bool
+url string; checksums {}
+url string; link string
+value []byte
+value string; algo int
+value string; label string
+values map[string]any; view string
+version string
+version string; build int; time time; downloads map[string]{}
+version string; build int; url,omitempty string; sha256 string
+version string; current string; worlds []{}; holding []string
+version string; modLoaders []{}
+version string; packVersionId string
+version string; stable bool
+version string; worlds []{}
+versionId string; version string; versionType string; minecraft []string; loaders []string; published time
+version_id string; project_id string; file_name string; dependency_type string
+versions []{}
+versions map[string][]string
+views,omitempty []{}; view,omitempty string; blocks []{}
+websiteUrl string

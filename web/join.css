@@ -1,0 +1,40 @@
+/* The page players open. It builds on style.css. */
+body.join { display: block; height: auto; min-height: 100dvh; background: var(--bg); }
+.join main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1.1rem 3rem; overflow: visible; background: none; }
+.join .brand { padding: 0; margin-bottom: 1.75rem; color: var(--muted); overflow-wrap: anywhere; }
+.join .brand img { flex: none; object-fit: contain; }
+.join #page { display: grid; gap: 1rem; }
+.join p { margin: 0 0 .75rem; }
+.join p:last-child { margin-bottom: 0; }
+
+.join .hero { display: flex; align-items: center; gap: 1.25rem; margin-bottom: .5rem; }
+.join .hero img { flex: none; image-rendering: pixelated; filter: drop-shadow(0 10px 14px rgb(0 0 0 / .3)); }
+.join .hero > div { min-width: 0; }
+.join .eyebrow { color: var(--muted); margin: 0; }
+.join h1 { margin: .15rem 0 .6rem; }
+.join .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.join .chips li { padding: .1rem .6rem .15rem; clip-path: var(--notch); background: var(--face); color: var(--strong); font-size: .9rem; }
+
+.join .join-card { padding: 1.2rem 1.25rem; border: 1px solid var(--line); background: var(--surface); }
+.join .label { color: var(--muted); font-size: .9rem; margin-bottom: .25rem; }
+.join .address { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.join .address code { min-width: 0; font-size: 1.5rem; font-weight: 600; color: var(--strong); overflow-wrap: anywhere; user-select: all; }
+.join .notes { white-space: pre-line; overflow-wrap: anywhere; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.join .join-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; counter-reset: step; }
+.join .join-steps > li { counter-increment: step; }
+.join h2 { margin: 0 0 .5rem; }
+.join .join-steps h2 { display: flex; align-items: center; gap: .65rem; }
+.join .join-steps h2::before { content: counter(step); flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; clip-path: var(--notch); background: var(--primary); color: var(--on-primary); font-size: .95rem; }
+.join .btn.big { min-height: 48px; padding-inline: 1.5rem; font-size: 1.05rem; }
+
+.join .launchers { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .6rem; margin: .25rem 0 0; }
+.join .launchers li { display: flex; flex-direction: column; gap: .3rem; padding: .8rem .9rem; border: 1px solid var(--line); background: var(--bg); overflow-wrap: anywhere; }
+.join .launchers span { font-size: .93rem; color: var(--muted); }
+.join .launchers a { margin-top: auto; font-size: .93rem; }
+.join .manual { margin-top: 1rem; }
+.join #manual-list { list-style: disc; padding-left: 1.25rem; overflow-wrap: anywhere; }
+
+@media (max-width: 30rem) {
+  .join .hero img { width: 60px; height: 60px; }
+  .join .address .btn, .join .btn.big { width: 100%; }
+}

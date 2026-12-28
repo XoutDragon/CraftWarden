@@ -1,0 +1,290 @@
+backups/ccc/<time>.json
+   object
+  .bytes number
+  .content boolean
+  .created string
+  .extra number
+  .files number
+  .id string
+  .kind string
+  .plans list
+  .plans[] string
+  .reason string
+  .sha256 string
+  .version string
+  .zipSize number
+backups/ccc/<time>.zip
+backups/ccc/copies.json
+   object
+  .copies list
+  .copies[] object
+  .copies[].meta object
+  .copies[].meta.bytes number
+  .copies[].meta.content boolean
+  .copies[].meta.created string
+  .copies[].meta.extra number
+  .copies[].meta.files number
+  .copies[].meta.id string
+  .copies[].meta.kind string
+  .copies[].meta.reason string
+  .copies[].meta.sha256 string
+  .copies[].meta.staged boolean
+  .copies[].meta.version string
+  .copies[].meta.zipSize number
+  .copies[].place string
+  .copies[].plans list
+  .copies[].plans[] string
+  .waiting list
+networks/aaa/network.json
+   object
+  .menu object
+  .menu.enabled boolean
+  .menu.text string
+  .menu.title string
+  .name string
+  .order list
+  .order[] string
+  .port number
+  .worlds object
+  .worlds.aaa object
+  .worlds.aaa.icon string
+  .worlds.aaa.short string
+  .worlds.aaa.title string
+  .worlds.bbb object
+  .worlds.bbb.icon string
+  .worlds.bbb.short string
+  .worlds.bbb.title string
+networks/aaa/plugins/fake.json
+   object
+  .enabled boolean
+  .permissions list
+  .permissions[] string
+  .settings object
+  .settings.settings object
+  .settings.settings.on boolean
+networks/aaa/secret
+networks/ccc/plugins/fake.json
+   object
+  .enabled boolean
+  .permissions list
+  .permissions[] string
+  .settings object
+panel/audit.log
+   list
+  [] object
+  [].action string
+  [].address string
+  [].detail string
+  [].kind string
+  [].server string
+  [].time string
+  [].user string
+panel/backup-destinations.json
+   object
+  .destinations list
+  .destinations[] object
+  .destinations[].id string
+  .destinations[].marker string
+  .destinations[].name string
+  .destinations[].path string
+  .destinations[].type string
+  .panel string
+panel/curseforge.json
+   object
+  .key string
+panel/roles.json
+   list
+  [] object
+  [].id string
+  [].manager string
+  [].members list
+  [].name string
+  [].servers object
+  [].servers.ccc list
+  [].servers.ccc[] string
+panel/sessions.json
+   object
+  .<id> object
+  .<id>.expires string
+  .<id>.name string
+  .<id>.salt string
+panel/tokens.json
+   list
+  [] object
+  [].created string
+  [].expires string
+  [].hash string
+  [].id string
+  [].name string
+  [].permissions list
+  [].permissions[] string
+  [].servers list
+  [].servers[] string
+panel/users.json
+   list
+  [] object
+  [].hash string
+  [].name string
+  [].role string
+  [].rounds number
+  [].salt string
+plugins/fake/program/bin/plugin
+plugins/fake/program/plugin.json
+   object
+  .actions object
+  .actions.danger string
+  .actions.refresh string
+  .actions.save string
+  .api number
+  .author string
+  .description string
+  .id string
+  .name string
+  .page object
+  .page.name string
+  .page.needs string
+  .permissions list
+  .permissions[] string
+  .programs object
+  .programs.<system> string
+  .version string
+plugins/fake/state.json
+   object
+  .failed string
+plugins/fake/work/
+servers/aaa/files/eula.txt
+servers/aaa/files/server.jar
+servers/aaa/files/server.properties
+servers/aaa/files/world/level.dat
+servers/aaa/panel.json
+   object
+  .created string
+  .id string
+  .installed boolean
+  .javaMajor number
+  .kind string
+  .launch list
+  .launch[] string
+  .link object
+  .link.before object
+  .link.before.ip string
+  .link.before.port number
+  .link.port number
+  .memoryMB number
+  .name string
+  .version string
+servers/bbb/files/eula.txt
+servers/bbb/files/server.jar
+servers/bbb/files/server.properties
+servers/bbb/files/world/level.dat
+servers/bbb/panel.json
+   object
+  .created string
+  .id string
+  .installed boolean
+  .javaMajor number
+  .kind string
+  .launch list
+  .launch[] string
+  .link object
+  .link.before object
+  .link.before.ip string
+  .link.before.port number
+  .link.port number
+  .memoryMB number
+  .name string
+  .networkId string
+  .version string
+servers/ccc/backup-plans.json
+   object
+  .mirrored object
+  .mirrored.everyHours number
+  .mirrored.keep number
+  .plans list
+  .plans[] object
+  .plans[].created string
+  .plans[].destination string
+  .plans[].enabled boolean
+  .plans[].everyHours number
+  .plans[].id string
+  .plans[].keep number
+  .plans[].lastGood string
+  .plans[].name string
+servers/ccc/content.json
+   list
+  [] object
+  [].clientSide string
+  [].file string
+  [].name string
+  [].projectId string
+  [].published string
+  [].requires list
+  [].requires[] object
+  [].requires[].project string
+  [].serverSide string
+  [].sha512 string
+  [].source string
+  [].version string
+  [].versionId string
+servers/ccc/files/eula.txt
+servers/ccc/files/fabric-server.jar
+servers/ccc/files/mods/a-2.jar
+servers/ccc/files/mods/hand.jar
+servers/ccc/files/mods/lib-2.jar
+servers/ccc/files/server.jar
+servers/ccc/files/server.properties
+servers/ccc/files/world/datapacks/trees.zip
+servers/ccc/files/world/level.dat
+servers/ccc/packlink.json
+   object
+  .address string
+  .code string
+  .enabled boolean
+  .notes string
+servers/ccc/panel.json
+   object
+  .build string
+  .created string
+  .extraArgs list
+  .extraArgs[] string
+  .id string
+  .installed boolean
+  .javaMajor number
+  .kind string
+  .launch list
+  .launch[] string
+  .memoryMB number
+  .name string
+  .noCrashRestart boolean
+  .sha256 string
+  .version string
+servers/ccc/schedules.json
+   list
+  [] object
+  [].action string
+  [].command string
+  [].days list
+  [].days[] number
+  [].enabled boolean
+  [].everyMinutes number
+  [].id string
+  [].time string
+  [].warn boolean
+trash/<time>.<id>-ccc-b-1.jar
+trash/<time>/files/eula.txt
+trash/<time>/files/server.jar
+trash/<time>/files/server.properties
+trash/<time>/files/world/level.dat
+trash/<time>/panel.json
+   object
+  .created string
+  .id string
+  .installed boolean
+  .javaMajor number
+  .kind string
+  .launch list
+  .launch[] string
+  .memoryMB number
+  .name string
+  .version string
+uploads/

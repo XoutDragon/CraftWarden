@@ -1,0 +1,8 @@
+{
+  "id": "bluemap", "name": "World map (beta)", "version": "1.0.0-beta", "api": 1,
+  "description": "Beta. A 3D map of your worlds in the browser, drawn by BlueMap. For Java servers of every type", "author": "CraftWarden",
+  "permissions": ["view", "files", "site"],
+  "page": {"name": "Map (beta)", "needs": "view"},
+  "actions": {"accept": "manage", "save": "manage", "draw": "manage", "delete": "manage"},
+  "programs": {}
+}

@@ -1,0 +1,33 @@
+# Runs only for main, to save Actions minutes. Windows and macOS are tested
+# by nightly.yml.
+name: Check
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go build .
+      - name: Download a real Java and run it
+        run: go test -v -run TestRealJavaDownload ./internal/platform
+        env:
+          CRAFTWARDEN_REAL_DOWNLOADS: "1"
+      - name: Build every release file and run one
+        run: |
+          ./release.sh v0.0.0-ci
+          (cd dist && sha256sum -c SHA256SUMS && test "$(wc -l <SHA256SUMS)" -eq 6)
+          ./dist/craftwarden-linux-amd64 -version
