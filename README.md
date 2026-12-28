@@ -13,8 +13,8 @@ Modrinth modpack, or from CurseForge with your own API key.
 - Accounts, roles, two-step sign-in and an audit log
 - [Extensions](PLUGINS.md), and access for [AI agents](#ai-agents)
 
-CraftWarden is young and still changing. It is used most on Linux; Windows and
-Mac have had less testing, and
+CraftWarden is young and still changing. It is used most on Linux, it has been
+tried by hand on Windows, and it is **untested on Mac**.
 [SETUP.md](SETUP.md#what-has-been-tested) says exactly what.
 
 It is not an official Minecraft product, and is not approved by or associated
@@ -32,7 +32,7 @@ go build -o craftwarden . && ./craftwarden
 ```
 
 Ready-made programs are on the
-[releases page](https://github.com/XoutDragon/CraftWarden/releases), once there is a release.
+[releases page](https://github.com/XoutDragon/CraftWarden/releases).
 
 The first time, CraftWarden prints a link with a one-time setup code. Open it and
 create the first account, which is an admin. Later, open http://localhost:8080.

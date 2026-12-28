@@ -19,11 +19,23 @@ jobs:
           cache: false
       - run: go test ./...
       - run: ./release.sh "$GITHUB_REF_NAME"
-      # A tag with a hyphen, such as v0.2.0-rc1, is marked as a pre-release.
+      # A tag with a hyphen, such as v1.1.0-beta.1, is marked as a pre-release.
+      # Publishing a release on GitHub's website also pushes its tag, so the
+      # release may exist already. Files attached there are left alone: the
+      # programs and the extensions beside them have to come from one build.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           pre=""
           case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes $pre
+          if ! files=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name'); then
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes $pre
+            exit
+          fi
+          if [ -n "$pre" ]; then gh release edit "$GITHUB_REF_NAME" $pre; fi
+          if echo "$files" | grep -qx SHA256SUMS; then
+            echo "This release already has its files."
+          else
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          fi
