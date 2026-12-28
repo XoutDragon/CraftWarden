@@ -236,8 +236,8 @@ computers. As of December 2026:
 | Computer | What has been tried |
 |---|---|
 | Linux, Intel or AMD | The automated tests, and by hand with real servers |
-| Windows, Intel or AMD | Early versions passed the automated tests on 25 December 2026, and test builds have been run by hand. The automated tests have not run on Windows since |
-| Mac with Apple silicon | Early versions passed the automated tests on 25 December 2026. Nobody has used it by hand, and the tests have not run since |
+| Windows, Intel or AMD | Tried by hand, and it works. The automated tests last ran on Windows on 25 December 2026, with an early version |
+| Mac with Apple silicon | **Untested.** Nobody has used it by hand. The automated tests last ran on a Mac on 25 December 2026, with an early version |
 | Linux on ARM, Windows on ARM, Mac with Intel | It builds. It has never been run |
 
 Also untested:
