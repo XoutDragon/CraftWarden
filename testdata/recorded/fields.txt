@@ -84,6 +84,7 @@ id string; network string; name string; kind string; version string; build strin
 id string; ports []{}
 id string; primary bool
 id string; project_id string; version_number string; version_type string; date_published time; game_versions []string; loaders []string; files []{}; dependencies []{}
+id string; running bool; create bool; servers []{}
 id string; server string; name string; kind string; about string; ports []{}; running bool; blocked string; warning string
 id string; slug string; title string; client_side string; server_side string; icon_url string; categories []string
 id string; title string; name string; issuer string; directory string; clientId string; on bool; trouble string
@@ -158,6 +159,9 @@ password string; code string
 path string
 path string; entries []{}; more bool
 path string; hashes map[string]string; env,omitempty *{}; downloads []string; fileSize int64
+path string; name string; kind string; version string
+path string; name string; kind string; version string; running bool; problem string
+path string; name string; state string; done int64; total int64; error string; server string; found *{}
 path string; name string; version string; dataPacks []string; owner string
 path string; sha512 string; optional,omitempty bool; override,omitempty bool
 path string; text string; version string
@@ -214,6 +218,7 @@ server string; projectId string; versionId,omitempty string; source,omitempty st
 server string; query string; source,omitempty string; offset,omitempty int
 server string; version,omitempty string; packVersionId,omitempty string; checkId,omitempty string; disable,omitempty []string; keep,omitempty []string
 serverName string
+servers []{}; memoryMB int
 servers map[string]int64; measuring bool; freeMB int64; totalMB int64
 setupNeeded bool; user *{}
 sha1 string; url string

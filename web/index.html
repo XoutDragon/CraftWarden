@@ -77,7 +77,7 @@
     <section id="create-server" class="panel" aria-labelledby="create-server-title" hidden>
       <form id="create-form">
         <h2 id="create-server-title">Create a server</h2>
-        <label class="field"><span>Name</span><input name="name" maxlength="40" required placeholder="Friday survival"></label>
+        <label id="create-name" class="field"><span>Name</span><input name="name" maxlength="40" required placeholder="Friday survival"></label>
         <fieldset class="choices"><legend>Start from</legend><div class="rows two three">
           <label><input type="radio" name="from" value="type" checked><span class="picture"><img src="art/earth.svg" alt=""></span><span class="what"><strong>Server type</strong></span></label>
           <label><input type="radio" name="from" value="pack"><span class="picture"><img src="art/pack.svg" alt=""></span><span class="what"><strong>Modpack</strong></span></label>
@@ -105,10 +105,11 @@
         </fieldset>
         <fieldset id="from-import" class="source" disabled hidden>
           <p class="hint">Bring a server from another panel, such as Crafty, Pterodactyl, AMP or MCSManager, or one you ran yourself. Its world, mods or plugins, and settings are copied. The original is not changed. Stop it there first.</p>
+          <div id="import-from">
           <div class="field"><label for="import-path">Folder on the computer CraftWarden runs on</label>
-            <div class="search"><input id="import-path" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="/home/you/servers/survival">
-              <button type="button" id="import-look" class="btn">Copy</button></div>
-            <small>The folder with server.properties in it. A backup file works too.</small>
+            <div class="search"><input id="import-path" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="/home/you/servers">
+              <button type="button" id="import-look" class="btn">Find servers</button></div>
+            <small>For one server, its own folder or a backup file of it. For several, the folder they are all in, such as Crafty's <code>servers</code>.</small>
           </div>
           <div id="import-drop" class="drop">Or upload it: drop a folder, .zip or .tar.gz here<br>
             <button type="button" class="link" id="import-pick-zip">Choose a file</button> or
@@ -116,7 +117,22 @@
             <input type="file" id="import-zip" accept=".zip,.gz,.tgz,.tar" hidden>
             <input type="file" id="import-folder" webkitdirectory hidden>
           </div>
-          <p id="import-progress" role="status"></p>
+          </div>
+          <div id="import-progress" hidden>
+            <p role="status"></p>
+            <progress max="1"></progress>
+            <div class="under"><small></small><button type="button" id="import-stop" class="btn">Stop</button></div>
+          </div>
+          <div id="import-many" hidden>
+            <p id="import-many-about" role="status"></p>
+            <label class="check"><input type="checkbox" id="import-all"><span>All of them</span></label>
+            <ul id="import-list"></ul>
+          </div>
+          <div id="import-job" hidden>
+            <p id="import-job-about" role="status"></p>
+            <ul id="import-job-list"></ul>
+            <button type="button" id="import-job-end" class="btn"></button>
+          </div>
           <div id="import-found" hidden>
             <p id="import-about"></p>
             <ul id="import-notes" class="warnings"></ul>

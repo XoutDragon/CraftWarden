@@ -13,7 +13,6 @@ import (
 	"runtime"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -99,7 +98,7 @@ func TestImportAServerFromEachPanel(t *testing.T) {
 	const id = "3f0c1f5e-7f3c-4a53-9d0e-1c2b3a4d5e6f"
 	for name, bring := range map[string]func(m *app, dir string) (ServerView, error){
 		"Crafty's folder": func(m *app, dir string) (ServerView, error) {
-			return m.worlds.CopyServer(t.Context(), filepath.Join(placed(t, dir, oldServer("servers/"+id+"/")), "servers", id))
+			return m.copied(t, filepath.Join(placed(t, dir, oldServer("servers/"+id+"/")), "servers", id))
 		},
 		"Crafty's backup": func(m *app, _ string) (ServerView, error) {
 			return m.worlds.ReceiveServer(bytes.NewReader(fakes.ZipOf(t, oldServer("")...)))
@@ -110,13 +109,13 @@ func TestImportAServerFromEachPanel(t *testing.T) {
 		"a backup on this computer": func(m *app, dir string) (ServerView, error) {
 			file := filepath.Join(dir, "b.tar.gz")
 			must(t, os.WriteFile(file, tarred(t, oldServer("")), 0o600))
-			return m.worlds.CopyServer(t.Context(), file)
+			return m.copied(t, file)
 		},
 		"AMP's instance": func(m *app, dir string) (ServerView, error) {
-			return m.worlds.CopyServer(t.Context(), placed(t, dir, append(oldServer("Minecraft/"), zipEntry{Name: "AMPConfig.conf", Content: "x"})))
+			return m.copied(t, placed(t, dir, append(oldServer("Minecraft/"), zipEntry{Name: "AMPConfig.conf", Content: "x"})))
 		},
 		"MCSManager's daemon": func(m *app, dir string) (ServerView, error) {
-			return m.worlds.CopyServer(t.Context(), placed(t, dir, oldServer("data/InstanceData/"+id+"/")))
+			return m.copied(t, placed(t, dir, oldServer("data/InstanceData/"+id+"/")))
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -190,8 +189,8 @@ func TestImportOnlyAWorld(t *testing.T) {
 		{Name: "save_nether/level.dat", Content: level}, {Name: "save_nether/DIM-1/region/a.mca", Content: "nether"}}
 	dir := placed(t, t.TempDir(), entries)
 	for name, bring := range map[string]func() (ServerView, error){
-		"the world":     func() (ServerView, error) { return m.worlds.CopyServer(t.Context(), filepath.Join(dir, "save")) },
-		"folder around": func() (ServerView, error) { return m.worlds.CopyServer(t.Context(), dir) },
+		"the world":     func() (ServerView, error) { return m.copied(t, filepath.Join(dir, "save")) },
+		"folder around": func() (ServerView, error) { return m.copied(t, dir) },
 		"zip":           func() (ServerView, error) { return m.worlds.ReceiveServer(bytes.NewReader(fakes.ZipOf(t, entries...))) },
 	} {
 		v, err := bring()
@@ -285,7 +284,7 @@ func TestCopyRefused(t *testing.T) {
 	write(t, s, "server.properties", "motd=mine\n")
 	refused := func(name, path, want string) {
 		t.Helper()
-		if _, err := m.worlds.CopyServer(t.Context(), path); err == nil || !strings.Contains(err.Error(), want) {
+		if _, err := m.copied(t, path); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: %v", name, err)
 		}
 		nothingWaits(t, m)
@@ -306,7 +305,7 @@ func TestCopyRefused(t *testing.T) {
 		// A link in the server is left out, wherever it leads.
 		must(t, os.Symlink(m.DataDir, filepath.Join(dir, "plugins", "ours")))
 		must(t, os.Symlink("/etc/passwd", filepath.Join(dir, "whitelist.txt")))
-		v, err := m.worlds.CopyServer(t.Context(), dir)
+		v, err := m.copied(t, dir)
 		must(t, err)
 		if !noted(v, "Left out 2") {
 			t.Errorf("%q", v.Notes)
@@ -405,11 +404,21 @@ func TestImportRoutes(t *testing.T) {
 	where, err := json.Marshal(map[string]string{"path": dir})
 	must(t, err)
 	for _, c := range []*http.Cookie{operator, viewer} {
-		for _, path := range []string{"", "/copy", "/folder", "/x/done"} {
+		for _, path := range []string{"", "/copy", "/look", "/all", "/folder", "/x/done"} {
 			paneltest.Want(t, p.Do("POST", "/api/server-imports"+path, string(where), c), 403)
 		}
+		paneltest.Want(t, p.Do("GET", "/api/server-imports", "", c), 403)
+		paneltest.Want(t, p.Do("DELETE", "/api/server-imports", "", c), 403)
 	}
+	paneltest.Want(t, p.Do("GET", "/api/server-imports", "", admin), 204)
 	paneltest.Want(t, p.Do("POST", "/api/server-imports/copy", string(where), admin), 200)
+	if v := brought1(t, m); v.State != "done" || v.Found == nil || v.Found.Name != "Friday survival" {
+		t.Fatalf("%+v", v)
+	}
+	paneltest.Want(t, p.Do("GET", "/api/server-imports", "", admin), 200)
+	paneltest.Want(t, p.Do("DELETE", "/api/server-imports", "", admin), 204)
+	paneltest.Want(t, p.Do("GET", "/api/server-imports", "", admin), 204)
+	nothingWaits(t, m)
 
 	// A folder from the browser, one file at a time.
 	w := p.Do("POST", "/api/server-imports/folder", "", admin)
@@ -445,7 +454,7 @@ func TestWhatComesAlong(t *testing.T) {
 	}
 	// A world can be called anything.
 	m, _ := testServer(t)
-	v, err := m.worlds.CopyServer(t.Context(), placed(t, t.TempDir(), []zipEntry{
+	v, err := m.copied(t, placed(t, t.TempDir(), []zipEntry{
 		{Name: "server.properties", Content: "level-name=\\u00dcberwelt\n"}, {Name: "Überwelt/level.dat", Content: string(fakes.LevelDat("1.21"))}}))
 	must(t, err)
 	if v.Version != "1.21" || len(v.Notes) != 0 {
@@ -598,11 +607,15 @@ func TestImportPutsTheRestartScriptBack(t *testing.T) {
 	}
 }
 
-// meanwhile runs do while the first file is being copied.
+// meanwhile runs do while the first file is being copied, and nothing beside it.
 func meanwhile(m *app, do func()) {
-	real, once := m.DiskSpace, sync.Once{}
+	m.worlds.copiers = 1
+	real, asked := m.DiskSpace, 0
 	m.DiskSpace = func(dir string) (int64, int64, bool) {
-		once.Do(do)
+		// The first time is before the copy, to see whether it fits.
+		if asked++; asked == 2 {
+			do()
+		}
 		return real(dir)
 	}
 }
@@ -613,11 +626,11 @@ func TestCopyWhileItStarts(t *testing.T) {
 	meanwhile(m, func() {
 		must(t, os.Chtimes(filepath.Join(dir, "earth", "session.lock"), time.Time{}, time.Now().Add(time.Minute)))
 	})
-	if _, err := m.worlds.CopyServer(t.Context(), dir); err == nil || !strings.Contains(err.Error(), "was started") {
+	if _, err := m.copied(t, dir); err == nil || !strings.Contains(err.Error(), "was started") {
 		t.Error(err)
 	}
 	nothingWaits(t, m)
-	if v, err := m.worlds.CopyServer(t.Context(), dir); err != nil || noted(v, "couldn't check") {
+	if v, err := m.copied(t, dir); err != nil || noted(v, "couldn't check") {
 		t.Error(err, v.Notes)
 	}
 }
@@ -637,4 +650,9 @@ func TestOurFolders(t *testing.T) {
 	if ours.within(t.TempDir()) {
 		t.Error("everything is ours")
 	}
+}
+
+func (m *app) copied(t *testing.T, from string) (ServerView, error) {
+	t.Helper()
+	return m.worlds.CopyServer(t.Context(), from, nil)
 }

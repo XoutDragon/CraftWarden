@@ -1,6 +1,7 @@
 package world
 
 import (
+	"fmt"
 	"net/http"
 	"os"
 	"strconv"
@@ -106,6 +107,18 @@ func Routes(a *webapi.API, m *Uploads) {
 		}
 		return m.done(id, u)
 	})
+	// Those on this computer. A list changes nothing, so it is not logged.
+	a.Handle("POST /api/server-imports/look", auth.PermManage, func(c *webapi.Call) (any, error) {
+		var in struct {
+			Path string `json:"path"`
+		}
+		if err := webapi.ReadJSON(c.R, &in); err != nil {
+			return nil, err
+		}
+		c.Unchanged = true
+		c.LongAnswer()
+		return m.ServersIn(c.R.Context(), in.Path)
+	})
 	a.Handle("POST /api/server-imports/copy", auth.PermManage, func(c *webapi.Call) (any, error) {
 		var in struct {
 			Path string `json:"path"`
@@ -114,8 +127,34 @@ func Routes(a *webapi.API, m *Uploads) {
 			return nil, err
 		}
 		c.Detail = shorten(in.Path, 200)
-		c.LongUpload()
-		return m.CopyServer(c.R.Context(), in.Path)
+		return m.BringOne(in.Path)
+	})
+	a.Handle("POST /api/server-imports/all", auth.PermManage, func(c *webapi.Call) (any, error) {
+		var in struct {
+			Servers  []Wanted `json:"servers"`
+			MemoryMB int      `json:"memoryMB"`
+		}
+		if err := webapi.ReadJSON(c.R, &in); err != nil {
+			return nil, err
+		}
+		c.Detail = fmt.Sprintf("%d servers", len(in.Servers))
+		if len(in.Servers) == 1 {
+			c.Detail = shorten(in.Servers[0].Path, 200)
+		}
+		c.LongAnswer()
+		return m.BringAll(c.R.Context(), in.Servers, in.MemoryMB)
+	})
+	a.Handle("GET /api/server-imports", auth.PermManage, func(*webapi.Call) (any, error) {
+		if v := m.Bringing(); v != nil {
+			return v, nil
+		}
+		return nil, nil
+	})
+	a.Handle("DELETE /api/server-imports", auth.PermManage, func(c *webapi.Call) (any, error) {
+		v := m.Bringing()
+		c.Unchanged = v == nil || !v.Running
+		m.StopBringing()
+		return nil, nil
 	})
 	a.Handle("POST /api/world-uploads/{upload}/done", auth.PermManage, func(c *webapi.Call) (any, error) {
 		id := c.R.PathValue("upload")

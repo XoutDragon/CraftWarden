@@ -9,6 +9,23 @@ async function send(method, url, body) {
   return data;
 }
 
+// sendFile is send for one large file, which says how much has arrived.
+function sendFile(url, file, sent) {
+  return new Promise((yes, no) => {
+    const req = new XMLHttpRequest();
+    req.open("POST", `/api${url}`);
+    req.upload.onprogress = (e) => sent(e.loaded, e.total);
+    req.onerror = req.onabort = () => no(new Error("The upload was cut off. Check that CraftWarden is still running."));
+    req.onload = () => {
+      let data = null;
+      try { data = JSON.parse(req.responseText); } catch { /* not an answer of ours */ }
+      if (req.status === 200 && data) yes(data);
+      else no(new Error(data?.error ?? `Upload failed (${req.status})`));
+    };
+    req.send(file);
+  });
+}
+
 async function walk(entry, prefix, out) {
   if (entry.isFile) {
     out.push([prefix + entry.name, await new Promise((yes, no) => entry.file(yes, no))]);
@@ -23,8 +40,8 @@ async function walk(entry, prefix, out) {
 }
 
 // worldUpload wires up the box to drop a world on, its two buttons and their
-// inputs. started is called as an upload begins, progress with what it is doing,
-// found with the worlds that were in it, and failed with why it did not work. It
+// inputs. started is called as an upload begins, progress with what it is doing
+// and, where that is known, how many bytes of how many are done, found with the worlds that were in it, and failed with why it did not work. It
 // returns run, for a world that comes some other way, and forget. to, types and
 // otherwise are for something else than a world.
 export function worldUpload({ drop, pickZip, pickFolder, zip, folder, started, progress, found, failed,
@@ -33,7 +50,7 @@ export function worldUpload({ drop, pickZip, pickFolder, zip, folder, started, p
 
   async function run(upload) {
     const mine = ++latest;
-    const say = (text) => { if (mine === latest) progress(text); };
+    const say = (text, done, total) => { if (mine === latest) progress(text, done, total); };
     started();
     try {
       const view = await upload(say);
@@ -46,18 +63,21 @@ export function worldUpload({ drop, pickZip, pickFolder, zip, folder, started, p
   }
 
   const uploadZip = (file) => run((say) => {
-    say(`Uploading and unpacking ${file.name}…`);
-    return send("POST", to, file);
+    say(`Uploading ${file.name}…`, 0, file.size);
+    return sendFile(to, file, (done, total) => (done < total ? say(`Uploading ${file.name}…`, done, total) : say(`Unpacking ${file.name}…`)));
   });
 
   // files are [path, File] pairs.
   const uploadFolder = (files) => run(async (say) => {
     const { uploadId } = await send("POST", `${to}/folder`);
-    let i = 0;
+    const total = files.reduce((sum, [, file]) => sum + file.size, 0);
+    let i = 0, done = 0;
     for (const [name, file] of files) {
-      say(`Uploading file ${++i} of ${files.length}…`);
+      say(`Uploading file ${++i} of ${files.length}…`, done, total);
       await send("POST", `/world-uploads/${uploadId}/files?path=${encodeURIComponent(name)}`, file);
+      done += file.size;
     }
+    say("Looking at what arrived…");
     return send("POST", `${to}/${uploadId}/done`);
   });
 

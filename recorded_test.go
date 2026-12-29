@@ -279,6 +279,7 @@ func TestRecordedAnswers(t *testing.T) {
 	say("GET /api/servers/{id}/files/download", "/api/servers/ccc/files/download?path=mods/hand.jar", "")
 	say("GET /api/servers/{id}/datapacks/search", "/api/servers/ccc/datapacks/search?q=a", "")
 	say("GET /api/worlds/search", "/api/worlds/search?q=a", "")
+	say("GET /api/server-imports", "/api/server-imports", "")
 	say("GET /api/modpacks/search", "/api/modpacks/search?q=a", "")
 	say("GET /api/modpacks/{project}/versions", "/api/modpacks/a/versions", "")
 	say("GET /api/plugins/{plugin}/log", "/api/plugins/fake/log", "")
