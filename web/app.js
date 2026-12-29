@@ -774,10 +774,17 @@ async function fillCreate() {
     const from = form.elements.from.value;
     $("create-memory").hidden = from === "type" ? !takesMemory(form.elements.kind.value) : from === "import" && !imports.takesMemory();
     create.disabled = !{ type: () => form.elements.version.value, pack: packs.uploadId, import: imports.ready }[from]();
+    // Several servers at once have a name each, and are followed on this page.
+    const many = from === "import" && imports.several();
+    $("create-name").hidden = form.elements.name.disabled = many;
+    create.hidden = from === "import" && imports.busy();
+    create.textContent = many ? imports.action() : "Create server";
+    if (create.hidden) $("create-memory").hidden = true;
+    form.querySelector(".buttons [data-close]").textContent = create.hidden ? "Close" : "Cancel";
   };
   for (const radio of form.elements.from) radio.onchange = chooseSource;
   packs.reset(form);
-  imports.reset(form, () => { if (form.elements.from.value === "import") ready(); });
+  imports.reset(form, () => { if (form.elements.from.value === "import") ready(); }, () => { form.elements.from.value = "import"; chooseSource(); });
   chooseSource();
   onDialogSubmit(d, async () => {
     const server = { name: form.elements.name.value, memoryMB: Number(form.elements.memory.value) };
@@ -786,6 +793,10 @@ async function fillCreate() {
       server.pack = { uploadId: packs.uploadId() };
     } else if (form.elements.from.value === "import") {
       if (!imports.ready()) throw new Error("Choose a server to import first.");
+      if (imports.several()) {
+        await imports.start(server.memoryMB);
+        return false;
+      }
       Object.assign(server, imports.choice());
     } else {
       const kind = form.elements.kind.value;

@@ -290,6 +290,25 @@ dialog p { margin-bottom: 1rem; }
 .picks small { display: block; color: var(--muted); }
 .picks .none { padding: .4rem 0; color: var(--muted); }
 .warnings { padding: .5rem .75rem; background: var(--warn-bg); }
+#import-progress { margin: 1rem 0; }
+#import-progress p { margin-bottom: .4rem; overflow-wrap: anywhere; }
+#from-import progress { display: block; width: 100%; accent-color: var(--accent); }
+#import-progress .under { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 40px; margin-top: .5rem; }
+#from-import :is(#import-progress, #import-list, #import-job-list) small:not(.problem) { color: var(--muted); font-variant-numeric: tabular-nums; }
+#import-many, #import-job { margin: 1rem 0; }
+#import-many > .check { margin: .75rem 0; }
+#import-list li, #import-job-list li { padding: .75rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+#import-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem .75rem; }
+#import-list li > input { margin-top: .6rem; }
+#import-list li > div { display: grid; gap: .4rem; min-width: 0; }
+#import-list .choose { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .4rem; }
+#import-list li:has(> input:not(:checked)) .choose { display: none; }
+#from-import small.problem { color: var(--danger); }
+#import-job-list li { display: grid; gap: .3rem; }
+#import-job-list summary { cursor: pointer; }
+#import-job-list details ul { margin-top: .4rem; max-height: none; }
+#import-job-list details li { display: list-item; padding: .15rem 0; border: 0; }
+#import-job-end { margin-top: .75rem; }
 #import-notes { max-height: none; }
 #import-notes li + li { margin-top: .5rem; }
 #update-items { max-height: 15rem; overflow-y: auto; }

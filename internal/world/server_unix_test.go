@@ -26,7 +26,7 @@ func TestCopyLinkBesideAWorld(t *testing.T) {
 	rel, err := filepath.Rel(m.DataDir, s.FilesDir())
 	must(t, err)
 	must(t, os.Symlink(filepath.Join("data", rel, "world"), filepath.Join(base, "w_nether")))
-	v, err := m.worlds.CopyServer(t.Context(), filepath.Join(base, "w"))
+	v, err := m.copied(t, filepath.Join(base, "w"))
 	must(t, err)
 	if !noted(v, "Left out w_nether, which is a link") {
 		t.Errorf("%q", v.Notes)
@@ -65,7 +65,7 @@ func TestCopySwapped(t *testing.T) {
 			must(t, swap(file, folder, "../else"))
 		})
 		// The folder around it is given, so the link leads nowhere outside.
-		if _, err := m.worlds.CopyServer(t.Context(), base); err == nil || !strings.Contains(err.Error(), "may have changed") {
+		if _, err := m.copied(t, base); err == nil || !strings.Contains(err.Error(), "may have changed") {
 			t.Errorf("%s: %v", name, err)
 		}
 		nothingWaits(t, m)
@@ -75,7 +75,7 @@ func TestCopySwapped(t *testing.T) {
 	dir := placed(t, t.TempDir(), []zipEntry{{Name: "server.properties", Content: "motd=x\n"}})
 	must(t, syscall.Mkfifo(filepath.Join(dir, "plugins"), 0o644))
 	must(t, syscall.Mkfifo(filepath.Join(dir, "session.lock"), 0o644))
-	v, err := m.worlds.CopyServer(t.Context(), dir)
+	v, err := m.copied(t, dir)
 	must(t, err)
 	if !noted(v, "Left out 2") {
 		t.Errorf("%q", v.Notes)

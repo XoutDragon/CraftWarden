@@ -6,12 +6,14 @@ package world
 
 import (
 	"archive/zip"
+	"context"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"log"
+	"math"
 	"os"
 	"path"
 	"path/filepath"
@@ -19,6 +21,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -65,11 +68,14 @@ type Uploads struct {
 	mu      sync.Mutex
 	waiting map[string]*upload
 	reading sync.Mutex // held while a level.dat is read for the World tab
+
+	copiers int // how many files of a folder are copied at once
+	bring   bringing
 }
 
 // New is an empty list of uploads.
 func New(m *server.Manager) *Uploads {
-	return &Uploads{Manager: m, Limits: defaultLimits, waiting: map[string]*upload{}}
+	return &Uploads{Manager: m, Limits: defaultLimits, waiting: map[string]*upload{}, copiers: 4}
 }
 
 type upload struct {
@@ -77,9 +83,14 @@ type upload struct {
 	since  time.Time
 	busy   bool // being written or used
 	ready  bool
-	count  count
-	bytes  int64
+	bytes  atomic.Int64
 	worlds []Found
+	// anySize is for a folder on this computer, which was measured first: only
+	// the disk limits it.
+	anySize bool
+
+	mu    sync.Mutex // held while what is below is changed, as files are written side by side
+	count count
 
 	// A whole server is taken in even if some of it can't be: what is left out
 	// is counted, and the first few names kept to say so.
@@ -87,6 +98,9 @@ type upload struct {
 	skipped int
 	names   []string
 	server  *foundServer
+
+	ctx   context.Context // ends the writing of its files
+	track *tracker        // nil if nobody follows it
 }
 
 // filesIn is how many files and folders an upload may have.
@@ -102,6 +116,8 @@ func (u *upload) skip(name string, limit int) (bool, error) {
 	if !u.lenient {
 		return false, nil
 	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
 	if u.skipped++; u.skipped > limit {
 		return false, notAWorld(fmt.Sprintf("it has more than %d files and folders", limit))
 	}
@@ -142,7 +158,7 @@ func (m *Uploads) begin() (string, *upload, error) {
 		delete(m.waiting, oldest)
 	}
 	id := system.RandomHex(12)
-	u := &upload{dir: filepath.Join(m.UploadsDir(), "world-"+id), since: time.Now(), busy: true}
+	u := &upload{dir: filepath.Join(m.UploadsDir(), "world-"+id), since: time.Now(), busy: true, ctx: context.Background()}
 	if err := os.MkdirAll(u.dir, 0o700); err != nil {
 		return "", nil, err
 	}
@@ -189,8 +205,9 @@ type count struct {
 	folders map[string]bool
 }
 
-// add counts a file and the folders it is the first in.
-func (c *count) add(name string, limit int) error {
+// add counts a file and the folders it is the first in, and says whether there
+// were any.
+func (c *count) add(name string, limit int) (fresh bool, err error) {
 	if c.folders == nil {
 		c.folders = map[string]bool{}
 	}
@@ -198,14 +215,32 @@ func (c *count) add(name string, limit int) error {
 	for dir := path.Dir(name); dir != "." && !c.folders[dir]; dir = path.Dir(dir) {
 		c.folders[dir] = true
 		c.n++
+		fresh = true
 	}
 	if c.n > limit {
-		return notAWorld(fmt.Sprintf("it has more than %d files and folders", limit))
+		return fresh, notAWorld(fmt.Sprintf("it has more than %d files and folders", limit))
 	}
-	return nil
+	return fresh, nil
 }
 
-// addFile writes one file of an upload, counting what is really written.
+// chunk is how much of a file is written between two looks at the limits.
+const chunk = 8 << 20
+
+// room is how much an upload may still write.
+func (m *Uploads) room(u *upload) int64 {
+	left := int64(math.MaxInt64)
+	if !u.anySize {
+		left = m.Limits.Unpacked - u.bytes.Load()
+	}
+	if free, total, ok := m.DiskSpace(u.dir); ok {
+		left = min(left, free-max(1<<30, total/20))
+	}
+	return max(left, 0)
+}
+
+// addFile writes one file of an upload, counting what is really written. body
+// is handed on as it is: from one file to another, some systems copy without
+// reading, or share what is on the disk.
 func (m *Uploads) addFile(root *os.Root, u *upload, name string, body io.Reader) error {
 	// Any alphabet will do: whatever its folder is called, a world becomes the
 	// server's own, and what matters in a server's folder is seen to in taken.
@@ -215,11 +250,16 @@ func (m *Uploads) addFile(root *os.Root, u *upload, name string, body io.Reader)
 		}
 		return notAWorld(fmt.Sprintf("it has a file CraftWarden won't write: %q", name))
 	}
-	if err := u.count.add(name, m.filesIn(u)); err != nil {
-		return err
-	}
 	rel := filepath.FromSlash(name)
-	if err := root.MkdirAll(filepath.Dir(rel), 0o755); err != nil {
+	if err := func() error {
+		u.mu.Lock()
+		defer u.mu.Unlock()
+		fresh, err := u.count.add(name, m.filesIn(u))
+		if err == nil && fresh {
+			err = root.MkdirAll(filepath.Dir(rel), 0o755)
+		}
+		return err
+	}(); err != nil {
 		return err
 	}
 	out, err := root.OpenFile(rel, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
@@ -229,17 +269,23 @@ func (m *Uploads) addFile(root *os.Root, u *upload, name string, body io.Reader)
 	if err != nil {
 		return err
 	}
-	left := m.Limits.Unpacked - u.bytes
-	if free, total, ok := m.DiskSpace(u.dir); ok {
-		left = min(left, free-max(1<<30, total/20))
+	for err == nil {
+		if err = u.ctx.Err(); err != nil {
+			break
+		}
+		left := m.room(u)
+		var n int64
+		n, err = io.CopyN(out, body, min(chunk, left+1))
+		u.bytes.Add(n)
+		if n > left && (err == nil || err == io.EOF) {
+			err = tooLarge()
+		}
 	}
-	n, err := io.Copy(out, io.LimitReader(body, max(left, 0)+1))
+	if err == io.EOF {
+		err = nil
+	}
 	if closed := out.Close(); err == nil {
 		err = closed
-	}
-	u.bytes += n
-	if err == nil && n > left {
-		err = tooLarge()
 	}
 	return err
 }
@@ -306,7 +352,7 @@ func (m *Uploads) unzip(u *upload, archive string) error {
 			return notAWorld(fmt.Sprintf("it has a file CraftWarden won't write: %q", e.Name))
 		}
 		if !e.Mode().IsDir() && !strings.HasSuffix(e.Name, "/") {
-			if err := all.add(e.Name, m.filesIn(u)); err != nil {
+			if _, err := all.add(e.Name, m.filesIn(u)); err != nil {
 				return err
 			}
 			take = append(take, e)
@@ -321,6 +367,7 @@ func (m *Uploads) unzip(u *upload, archive string) error {
 		return err
 	}
 	defer root.Close()
+	u.track.at("unpacking", &u.bytes, int64(declared))
 	for _, e := range take {
 		if err := m.unzipOne(root, u, e); err != nil {
 			return err
@@ -469,7 +516,7 @@ func (m *Uploads) finish(id string, u *upload) (UploadView, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	u.worlds, u.ready, u.busy = worlds, true, false
-	return UploadView{UploadID: id, Size: u.bytes, Worlds: worlds}, nil
+	return UploadView{UploadID: id, Size: u.bytes.Load(), Worlds: worlds}, nil
 }
 
 func tooLarge() error {

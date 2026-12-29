@@ -25,6 +25,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"craftwarden/internal/apierr"
@@ -256,7 +258,7 @@ var (
 // along. kind is what ran it, if that was read before it was copied.
 func (m *Uploads) look(u *upload, at string, whole bool, kind string, notes []string) error {
 	dir := filepath.Join(u.dir, filepath.FromSlash(at))
-	s := &foundServer{ServerView: ServerView{Size: u.bytes, Kind: kind, Whole: whole, Notes: notes}, path: at}
+	s := &foundServer{ServerView: ServerView{Size: u.bytes.Load(), Kind: kind, Whole: whole, Notes: notes}, path: at}
 	if u.skipped > 0 {
 		s.Notes = append(s.Notes, fmt.Sprintf("Left out %d links or files with names that don't work on every computer, such as %s.", u.skipped, strings.Join(u.names, ", ")))
 	}
@@ -645,6 +647,7 @@ func (m *Uploads) keep(id string, u *upload, err error) (ServerView, error) {
 	defer m.mu.Unlock()
 	u.server.UploadID = id
 	u.ready, u.busy = true, false
+	u.since = time.Now() // a large one can take longer to arrive than it may wait
 	return u.server.ServerView, nil
 }
 
@@ -652,7 +655,14 @@ func (m *Uploads) keep(id string, u *upload, err error) (ServerView, error) {
 
 // ReceiveServer takes a .zip or .tar.gz of a server as it arrives.
 func (m *Uploads) ReceiveServer(body io.Reader) (ServerView, error) {
-	id, u, err := m.arrive(true, saveFrom(body), m.unpack)
+	return m.receiveServer(context.Background(), body, nil)
+}
+
+func (m *Uploads) receiveServer(ctx context.Context, body io.Reader, track *tracker) (ServerView, error) {
+	id, u, err := m.arrive(true, saveFrom(body), func(u *upload, archive string) error {
+		u.ctx, u.track = ctx, track
+		return m.unpack(u, archive)
+	})
 	if err != nil {
 		return ServerView{}, err
 	}
@@ -667,7 +677,13 @@ func (m *Uploads) unpack(u *upload, archive string) error {
 		return err
 	}
 	defer f.Close()
-	in := bufio.NewReaderSize(f, 64<<10)
+	info, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	read := &counted{r: f}
+	u.track.at("unpacking", &read.n, info.Size())
+	in := bufio.NewReaderSize(read, 64<<10)
 	start, _ := in.Peek(512)
 	switch {
 	case bytes.HasPrefix(start, []byte{0x1f, 0x8b}):
@@ -749,29 +765,11 @@ func (r *readErrors) Read(p []byte) (int, error) {
 // CopyServer takes a server from a folder or archive on the computer
 // CraftWarden runs on. Others may be able to change what is there meanwhile, so
 // what matters is asked of what was opened, and not of its name.
-func (m *Uploads) CopyServer(ctx context.Context, from string) (ServerView, error) {
+func (m *Uploads) CopyServer(ctx context.Context, from string, track *tracker) (ServerView, error) {
 	var none ServerView
-	from = strings.Trim(strings.TrimSpace(from), `"`)
-	if !filepath.IsAbs(from) || strings.ContainsRune(from, 0) {
-		return none, apierr.Invalid("give the whole path of the folder, such as " + examplePath())
-	}
-	cant := apierr.Invalid("CraftWarden can't open that. Check the path, and that the account CraftWarden runs as may read it")
-	from, err := filepath.EvalSymlinks(from)
-	if err != nil {
-		return none, cant
-	}
-	// The panel's own folder holds accounts, and servers this person may not be
-	// allowed to see.
-	ours, err := m.ours()
+	from, info, ours, err := m.reach(from)
 	if err != nil {
 		return none, err
-	}
-	if ours.within(from) {
-		return none, inOurs()
-	}
-	info, err := os.Lstat(from)
-	if err != nil {
-		return none, cant
 	}
 	at := "."
 	switch {
@@ -783,33 +781,75 @@ func (m *Uploads) CopyServer(ctx context.Context, from string) (ServerView, erro
 	case info.Mode().IsRegular():
 		from, at = filepath.Dir(from), filepath.Base(from)
 	default:
-		return none, cant
+		return none, errCantOpen
 	}
-	root, err := os.OpenRoot(from)
+	root, err := openAt(from, ours)
 	if err != nil {
-		return none, cant
+		return none, err
 	}
 	defer root.Close()
-	// Nothing became a link between the first look and now.
-	now, err := root.Stat(".")
-	if err != nil {
-		return none, cant
-	}
-	if real, err := filepath.EvalSymlinks(from); err != nil || real != from || !isDir(now, from) {
-		return none, cant
-	}
-	if ours.within(from) {
-		return none, inOurs()
-	}
 	if info.Mode().IsRegular() {
-		f, _, err := system.OpenRegular(root, at)
+		f, now, err := system.OpenRegular(root, at)
 		if err != nil {
-			return none, cant
+			return none, errCantOpen
 		}
 		defer f.Close()
-		return m.ReceiveServer(&stoppable{ctx, f})
+		read := &counted{r: &stoppable{ctx, f}}
+		track.at("copying", &read.n, now.Size())
+		return m.receiveServer(ctx, read, track)
 	}
-	return m.copyFolder(ctx, from, root, at, ours, cant)
+	return m.copyFolder(ctx, from, root, at, ours, track)
+}
+
+var errCantOpen = apierr.Invalid("CraftWarden can't open that. Check the path, and that the account CraftWarden runs as may read it")
+
+// reach finds what a person named, without links in its path. It is nothing in
+// CraftWarden's own folder, which ours are.
+func (m *Uploads) reach(from string) (_ string, info os.FileInfo, ours folders, err error) {
+	from = strings.Trim(strings.TrimSpace(from), `"`)
+	if !filepath.IsAbs(from) || strings.ContainsRune(from, 0) {
+		return "", nil, nil, apierr.Invalid("give the whole path of the folder, such as " + examplePath())
+	}
+	if from, err = filepath.EvalSymlinks(from); err != nil {
+		return "", nil, nil, errCantOpen
+	}
+	// The panel's own folder holds accounts, and servers this person may not be
+	// allowed to see.
+	if ours, err = m.ours(); err != nil {
+		return "", nil, nil, err
+	}
+	if ours.within(from) {
+		return "", nil, nil, inOurs()
+	}
+	if info, err = os.Lstat(from); err != nil {
+		return "", nil, nil, errCantOpen
+	}
+	return from, info, ours, nil
+}
+
+// openAt opens a folder that reach found, and makes sure that nothing became a
+// link since.
+func openAt(from string, ours folders) (*os.Root, error) {
+	root, err := os.OpenRoot(from)
+	if err != nil {
+		return nil, errCantOpen
+	}
+	now, err := root.Stat(".")
+	if err == nil {
+		var real string
+		if real, err = filepath.EvalSymlinks(from); err == nil && (real != from || !isDir(now, from)) {
+			err = errCantOpen
+		}
+	}
+	if err != nil {
+		root.Close()
+		return nil, errCantOpen
+	}
+	if ours.within(from) {
+		root.Close()
+		return nil, inOurs()
+	}
+	return root, nil
 }
 
 func inOurs() error {
@@ -890,6 +930,18 @@ func (s *stoppable) Read(p []byte) (int, error) {
 	return s.r.Read(p)
 }
 
+// counted counts what is read.
+type counted struct {
+	r io.Reader
+	n atomic.Int64
+}
+
+func (c *counted) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.n.Add(int64(n))
+	return n, err
+}
+
 // source is a folder that is read without waiting at a pipe.
 type source struct{ *os.Root }
 
@@ -907,7 +959,7 @@ type part struct {
 
 // copyFolder copies the server or world in root, which is the folder from. at is
 // where it is, or "." if that has to be found.
-func (m *Uploads) copyFolder(ctx context.Context, from string, root *os.Root, at string, ours folders, cant error) (ServerView, error) {
+func (m *Uploads) copyFolder(ctx context.Context, from string, root *os.Root, at string, ours folders, track *tracker) (ServerView, error) {
 	var none ServerView
 	whole := false
 	if at == "." {
@@ -917,7 +969,7 @@ func (m *Uploads) copyFolder(ctx context.Context, from string, root *os.Root, at
 			return err != nil || ours.has(info) || ctx.Err() != nil
 		})
 		if errors.Is(err, fs.ErrPermission) {
-			return none, cant
+			return none, errCantOpen
 		}
 		if err != nil {
 			return none, err
@@ -984,20 +1036,24 @@ func (m *Uploads) copyFolder(ctx context.Context, from string, root *os.Root, at
 	if err != nil {
 		return none, err
 	}
-	u.lenient = true
+	u.lenient, u.anySize, u.track = true, true, track
 	c.u = u
 	err = func() error {
+		// Rather now than when the disk is full.
+		if room := m.room(u); c.size > room {
+			return apierr.Conflict(fmt.Sprintf("there is not enough room on CraftWarden's disk: that server is %s, and %s can be used", sizeText(c.size), sizeText(room)))
+		}
+		track.at("copying", &u.bytes, c.size)
 		to, err := os.OpenRoot(u.dir)
 		if err != nil {
 			return err
 		}
 		defer to.Close()
 		c.to = to
-		for _, p := range parts {
-			if err := c.folder(p.root, p.at, p.as, 0); err != nil {
-				return err
-			}
+		if err := c.all(parts); err != nil {
+			return err
 		}
+		track.at("checking", nil, 0)
 		after, err := c.locks(parts)
 		if err != nil {
 			return err
@@ -1026,7 +1082,24 @@ type copying struct {
 	to   *os.Root
 	// take, if given, chooses what comes along of what is at the top.
 	take   func(fs.DirEntry) bool
-	unsure bool // whether it was running
+	unsure bool  // whether it was running
+	size   int64 // of what will be copied, as far as can be told before
+
+	files   chan oneFile   // for whoever is free to copy it
+	closing sync.WaitGroup // folders whose files are still being copied
+	large   sync.Mutex     // held while a large file is copied
+}
+
+// largeFile is from what size on files are copied one at a time. A hard disk
+// slows down when it has to go back and forth between several.
+const largeFile = 1 << 20
+
+// oneFile is a file to copy.
+type oneFile struct {
+	root   *os.Root // the folder it is in
+	name   string   // in there
+	at, as string   // as for a part
+	done   func()
 }
 
 var (
@@ -1094,7 +1167,8 @@ func isLock(p string) bool {
 }
 
 // locks refuses a server that runs, and says when each file that shows it was
-// last written, which Java does as it starts.
+// last written, which Java does as it starts. Before the copy it also adds up
+// how much there is.
 func (c *copying) locks(parts []part) (map[string]time.Time, error) {
 	out := map[string]time.Time{}
 	for _, in := range parts {
@@ -1112,7 +1186,15 @@ func (c *copying) locks(parts []part) (map[string]time.Time, error) {
 				}
 				return nil
 			}
-			if !isLock(p) || !d.Type().IsRegular() {
+			if !d.Type().IsRegular() {
+				return nil
+			}
+			if !isLock(p) {
+				if c.u == nil && (path.Dir(p) != "." || c.take == nil || c.take(d)) {
+					if info, err := d.Info(); err == nil {
+						c.size += info.Size()
+					}
+				}
 				return nil
 			}
 			file := filepath.Join(c.from, filepath.FromSlash(in.at), filepath.FromSlash(p))
@@ -1136,9 +1218,55 @@ func (c *copying) locks(parts []part) (map[string]time.Time, error) {
 // maxDeep keeps the number of folders that are open at once small.
 const maxDeep = 100
 
+// all copies every part. Several files are copied at once: with many small ones
+// most of the time goes to opening them, and disks and networks do that better
+// side by side.
+func (c *copying) all(parts []part) error {
+	asked := c.ctx
+	ctx, fail := context.WithCancelCause(asked)
+	defer func() {
+		fail(nil)
+		c.ctx = asked
+	}()
+	c.ctx, c.u.ctx = ctx, ctx
+	c.files = make(chan oneFile)
+	var copiers sync.WaitGroup
+	for range c.m.copiers {
+		copiers.Go(func() {
+			for f := range c.files {
+				// After a failure the rest are only let go of.
+				if ctx.Err() == nil {
+					if err := c.file(f); err != nil {
+						fail(err)
+					}
+				}
+				f.done()
+			}
+		})
+	}
+	for _, p := range parts {
+		if err := c.folder(p.root, p.at, p.as, 0); err != nil {
+			fail(err)
+			break
+		}
+	}
+	close(c.files)
+	copiers.Wait()
+	c.closing.Wait()
+	return context.Cause(ctx)
+}
+
 // folder copies what is in a folder to the folder as in the upload. at is where
-// it is inside what was given.
+// it is inside what was given. A folder inside another is closed once its files
+// are copied.
 func (c *copying) folder(root *os.Root, at, as string, deep int) error {
+	var using sync.WaitGroup
+	if deep > 0 {
+		defer c.closing.Go(func() {
+			using.Wait()
+			root.Close()
+		})
+	}
 	if deep > maxDeep {
 		return notAWorld(fmt.Sprintf("it has more than %d folders inside each other", maxDeep))
 	}
@@ -1162,9 +1290,7 @@ func (c *copying) folder(root *os.Root, at, as string, deep int) error {
 			if err != nil {
 				return c.unread(p, err)
 			}
-			err = c.folder(in, p, name, deep+1)
-			in.Close()
-			if err != nil {
+			if err := c.folder(in, p, name, deep+1); err != nil {
 				return err
 			}
 			continue
@@ -1178,17 +1304,23 @@ func (c *copying) folder(root *os.Root, at, as string, deep int) error {
 		if isLock(p) {
 			continue
 		}
-		f, _, err := system.OpenRegular(root, e.Name())
-		if err != nil {
-			return c.unread(p, err)
-		}
-		err = c.m.addFile(c.to, c.u, name, &stoppable{c.ctx, f})
-		f.Close()
-		if err != nil {
-			return err
-		}
+		using.Add(1)
+		c.files <- oneFile{root, e.Name(), p, name, using.Done}
 	}
 	return nil
+}
+
+func (c *copying) file(from oneFile) error {
+	f, info, err := system.OpenRegular(from.root, from.name)
+	if err != nil {
+		return c.unread(from.at, err)
+	}
+	defer f.Close()
+	if info.Size() > largeFile {
+		c.large.Lock()
+		defer c.large.Unlock()
+	}
+	return c.m.addFile(c.to, c.u, from.as, f)
 }
 
 // --- Creating it ---

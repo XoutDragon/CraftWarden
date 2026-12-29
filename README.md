@@ -101,6 +101,13 @@ license**, and a **changed version needs its own name and logo**.
   one you ran by hand. Every panel keeps Minecraft's files in an ordinary
   folder, so any of them works: give the folder's path on the computer
   CraftWarden runs on, or upload the folder, a `.zip` or a `.tar.gz`.
+  - **Several at once:** give the path of the folder they are all in, such as
+    Crafty's `servers`. CraftWarden lists what is there, and you choose which to
+    bring, their names and versions. They come one after another, and one that
+    fails doesn't stop the rest. What changed about each is listed once it is
+    there, and none starts by itself.
+  - A bar shows how far the copy is. Copying from a folder on the same computer
+    goes on without the page, but not through a restart of CraftWarden.
   - Its worlds, mods, plugins, settings, operators, whitelist and bans are
     copied, and the original is only read. It has to be stopped. A folder with
     only a world in it gets a new server.
@@ -116,7 +123,8 @@ license**, and a **changed version needs its own name and logo**.
     read, and the old `ops.txt`, stay behind.
   - Links, and files whose names don't work on every computer, are left out.
     Only an admin can import, and not from CraftWarden's own folder.
-    Limits: 8 GB for an archive, 32 GB unpacked, 300,000 files and folders.
+    Limits: 300,000 files and folders, and for an upload or an archive 8 GB,
+    or 32 GB unpacked. A folder on the same computer has to fit on the disk.
 - Ctrl+C saves and stops every server before exiting. On Windows, use Ctrl+C
   rather than closing the window, which gives the servers only a few seconds.
 - The panel only accepts connections from the same computer unless you ask for
@@ -1145,7 +1153,11 @@ may see, and changing one takes the permission on every world.
 | `POST /api/server-imports` | A server's `.zip` or `.tar.gz` as the body → `{uploadId, size, name, kind, version, whole, notes}`; `kind` and `version` are empty where its files don't say (manage) |
 | `POST /api/server-imports/folder` | → `{uploadId}`; its files go to `/api/world-uploads/{upload}/files?path=` (manage) |
 | `POST /api/server-imports/{upload}/done` | → as the archive (manage) |
-| `POST /api/server-imports/copy` | `{path}`, a folder or archive on the computer CraftWarden runs on → as the archive (manage) |
+| `POST /api/server-imports/look` | `{path}`, a folder on the computer CraftWarden runs on → `[{path, name, kind, version, running, problem}]`, the servers in it; empty for a world or an archive (manage); changes nothing |
+| `POST /api/server-imports/copy` | `{path}`, one server's folder or archive on that computer; starts copying it → as below (manage) |
+| `POST /api/server-imports/all` | `{servers: [{path, name, kind, version}], memoryMB}`; starts copying and creating them, one after another → as below (manage) |
+| `GET /api/server-imports` | → `{id, running, create, servers: [{path, name, state, done, total, error, server, found}]}`, what is being copied or was last, or `204`. `done` and `total` are bytes, `server` the id of what was created, and `found` as the archive's answer (manage) |
+| `DELETE /api/server-imports` | Stops that, keeping what was created, or forgets the last one (manage) |
 | `POST /api/servers` with an imported server | `{name, version, memoryMB, import: {uploadId}}`, and `kind` if it was empty → `Server` (manage) |
 
 `Network` is `{id, name, version, port, state, step, message, worlds, players,

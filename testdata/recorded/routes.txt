@@ -78,9 +78,13 @@
 /api/roles/{role} PUT manage
 /api/roles/{role}/members/{name} DELETE view
 /api/roles/{role}/members/{name} PUT view
+/api/server-imports DELETE manage
+/api/server-imports GET manage
 /api/server-imports POST manage
+/api/server-imports/all POST manage
 /api/server-imports/copy POST manage
 /api/server-imports/folder POST manage
+/api/server-imports/look POST manage
 /api/server-imports/{upload}/done POST manage
 /api/servers GET view
 /api/servers POST manage
